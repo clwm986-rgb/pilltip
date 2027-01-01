@@ -24,16 +24,20 @@ class AssetDb {
         File file = context.getDatabasePath(version + "_" + asset);
         if (!file.exists()) {
             file.getParentFile().mkdirs();
-            File[] old = file.getParentFile().listFiles((dir, name) -> name.endsWith("_" + asset));
-            if (old != null) for (File f : old) f.delete();
             // 복사하다 꺼져도 반쪽 파일을 쓰지 않도록 다 복사한 뒤 이름을 바꾼다
             File temp = new File(file.getPath() + ".tmp");
             try (InputStream in = context.getAssets().open(asset); OutputStream out = new FileOutputStream(temp)) {
                 byte[] buffer = new byte[64 * 1024];
                 int read;
                 while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+                out.close();
+                if (!temp.renameTo(file)) throw new IOException(asset + " 복사 실패");
+            } finally {
+                temp.delete(); // 실패했을 때만 남아 있음
             }
-            if (!temp.renameTo(file)) throw new IOException(asset + " 복사 실패");
+            // 새 자료를 다 쓴 뒤에 예전 자료와 쓰다 만 것을 지움
+            File[] old = file.getParentFile().listFiles((dir, name) -> name.contains("_" + asset) && !name.equals(file.getName()));
+            if (old != null) for (File f : old) f.delete();
         }
         return SQLiteDatabase.openDatabase(file.getPath(), null, SQLiteDatabase.OPEN_READONLY);
     }

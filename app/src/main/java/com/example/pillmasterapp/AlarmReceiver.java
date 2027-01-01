@@ -81,7 +81,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                 .setWhen(System.currentTimeMillis())
                 .setTicker("알림")
                 .setContentTitle("[약팁]")
-                .setContentText((nickname + " 알약 드실 시간입니다").trim())
+                .setContentText((nickname + " 복용 시간").trim())
                 .setContentInfo("INFO")
                 .setContentIntent(pendingI);
 

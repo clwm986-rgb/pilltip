@@ -13,13 +13,14 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /** 앱에 넣어 둔 식약처 알약 자료(assets/pills.db). 느릴 수 있어 화면 스레드에서 부르지 않는다. */
 class PillDb {
 
     // assets/pills.db를 새 자료로 바꾸면 번호를 올린다
-    private static final String FILE = "pills_v2.db";
+    private static final String FILE = "pills_v3.db";
     static final int LIMIT = 100;
 
     private static SQLiteDatabase db;
@@ -38,25 +39,54 @@ class PillDb {
                 byte[] buffer = new byte[64 * 1024];
                 int read;
                 while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+                out.close();
+                if (!temp.renameTo(file)) throw new IOException("알약 자료 복사 실패");
+            } finally {
+                temp.delete(); // 실패했을 때만 남아 있음
             }
-            if (!temp.renameTo(file)) throw new IOException("알약 자료 복사 실패");
-            context.deleteDatabase("pills_v1.db"); // 예전 자료
+            for (String old : new String[]{"pills_v1.db", "pills_v2.db"}) context.deleteDatabase(old); // 예전 자료
         }
         db = SQLiteDatabase.openDatabase(file.getPath(), null, SQLiteDatabase.OPEN_READONLY);
         return db;
     }
 
-    /** 이름에 검색어의 낱말이 모두 들어간 약. 번호, 이름, 사진만 채운다 */
+    // 같은 뜻인데 다르게 적는 말. 차례대로 바꾸며, 흔히 쓰는 이름과 등록된 이름이 다른 약도 찾게 함
+    private static final String[][] SAME = {{" ", ""}, {"그람", "그램"}, {"밀리그램", "mg"}, {"㎎", "mg"},
+            {"밀리리터", "ml"}, {"㎖", "ml"}, {"쎄레브", "세레브"}, {"푸로작", "프로작"}};
+
+    static String simple(String name) {
+        name = name.toLowerCase(Locale.ROOT);
+        for (String[] pair : SAME) name = name.replace(pair[0], pair[1]);
+        return name;
+    }
+
+    /** simple과 같은 일을 하는 SQL */
+    private static String simpleSql() {
+        String sql = "LOWER(name)";
+        for (String[] pair : SAME) sql = "REPLACE(" + sql + ",'" + pair[0] + "','" + pair[1] + "')";
+        return sql;
+    }
+
+    private static String like(String word) {
+        return word.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+    }
+
+    /** 이름에 검색어의 낱말이 모두 들어간 약. 검색어로 시작하는 이름부터. 번호, 이름, 사진만 채운다 */
     static List<Pill> searchByName(Context context, String query) throws IOException {
-        String[] words = query.trim().split("\\s+");
         StringBuilder where = new StringBuilder();
-        for (int i = 0; i < words.length; i++) {
-            where.append(i == 0 ? "" : " AND ").append("name LIKE ? ESCAPE '!'");
-            words[i] = "%" + words[i].replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+        List<String> values = new ArrayList<>();
+        for (String word : query.trim().split("\\s+")) {
+            // "쎄레"처럼 바꿀 말의 일부만 적었을 때를 위해 원래 이름도 봄
+            where.append(where.length() == 0 ? "" : " AND ")
+                    .append("(simple LIKE ? ESCAPE '!' OR name LIKE ? ESCAPE '!')");
+            values.add("%" + like(simple(word)));
+            values.add("%" + like(word));
         }
+        values.add(like(simple(query)));
         List<Pill> pills = new ArrayList<>();
-        try (Cursor c = open(context).rawQuery("SELECT item_seq, name, image_url FROM pills WHERE " + where
-                + " GROUP BY item_seq ORDER BY name LIMIT " + LIMIT, words)) {
+        try (Cursor c = open(context).rawQuery("SELECT item_seq, name, image_url FROM (SELECT item_seq, name,"
+                + " image_url, " + simpleSql() + " AS simple FROM items) WHERE " + where + " GROUP BY item_seq"
+                + " ORDER BY simple LIKE ? ESCAPE '!' DESC, name LIMIT " + LIMIT, values.toArray(new String[0]))) {
             while (c.moveToNext()) {
                 Pill p = new Pill();
                 p.id = c.getLong(0);
@@ -89,6 +119,11 @@ class PillDb {
         }
         result.ids.addAll(ids);
         return result;
+    }
+
+    /** 사진과 비슷한 약의 번호. 비슷한 순서. wrong은 틀렸다고 지운 글자로, 없으면 "" */
+    static ArrayList<String> searchByPhoto(Context context, PhotoScore score, String wrong) throws IOException {
+        return new ArrayList<>(score.rank(looks(context), wrong, 100));
     }
 
     static List<Pill> findAll(Context context, List<String> ids) throws IOException {

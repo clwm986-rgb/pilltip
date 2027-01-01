@@ -1,6 +1,7 @@
 package com.example.pillmasterapp;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.ListView;
@@ -15,9 +16,12 @@ import com.google.firebase.firestore.MetadataChanges;
 
 import org.json.JSONObject;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class show_pill extends AppCompatActivity {
 
@@ -88,6 +92,7 @@ public class show_pill extends AppCompatActivity {
                     Ui.hideState(this);
 
                     List<String> ids = new ArrayList<>();
+                    Map<ListViewItem, Long> noPhoto = new HashMap<>();
                     List<Long> itemSeqs = new ArrayList<>();
                     List<String> names = new ArrayList<>();
                     List<String> nicknames = new ArrayList<>();
@@ -97,6 +102,8 @@ public class show_pill extends AppCompatActivity {
                         String name = doc.getString("pill_name");
                         String nickname = doc.getString("nickname");
                         String imageUrl = doc.getString("imageUrl");
+                        // 앱을 다시 설치했거나 다른 휴대폰이면 서버에 적힌 사진 파일이 없음
+                        if (ListViewAdapter.isFile(imageUrl) && !new File(Uri.parse(imageUrl).getPath()).exists()) imageUrl = null;
 
                         ids.add(doc.getId());
                         nicknames.add(nickname);
@@ -104,10 +111,12 @@ public class show_pill extends AppCompatActivity {
                         itemSeqs.add(itemSeq == null ? 0 : itemSeq);
                         // 같은 약을 시간별로 등록했으면 시간으로 구분
                         boolean repeated = Collections.frequency(names, name) > 1;
-                        adapter.addItem(name, nickname, imageUrl, repeated ? alarmTime(doc.getId()) : "");
+                        ListViewItem item = adapter.addItem(name, nickname, imageUrl, repeated ? alarmTime(doc.getId()) : "");
+                        if ((imageUrl == null || imageUrl.isEmpty()) && itemSeq != null) noPhoto.put(item, itemSeq);
                     }
 
                     adapter.notifyDataSetChanged();
+                    showOfficialPhotos(noPhoto);
 
                     mlistView.setOnItemClickListener((parent, view, position, id) -> {
 
@@ -128,6 +137,26 @@ public class show_pill extends AppCompatActivity {
                     });
 
                 });
+    }
+
+    /** 직접 찍은 사진이 없는 약은 식약처 사진을 보여 줌 */
+    private void showOfficialPhotos(Map<ListViewItem, Long> pills) {
+        if (pills.isEmpty()) return;
+        new Thread(() -> {
+            try {
+                Map<ListViewItem, String> urls = new HashMap<>();
+                for (Map.Entry<ListViewItem, Long> entry : pills.entrySet()) {
+                    Pill pill = PillDb.find(this, entry.getValue());
+                    if (pill != null) urls.put(entry.getKey(), pill.imageUrl);
+                }
+                runOnUiThread(() -> {
+                    for (Map.Entry<ListViewItem, String> entry : urls.entrySet()) entry.getKey().setImageUrl(entry.getValue());
+                    if (!isDestroyed()) adapter.notifyDataSetChanged();
+                });
+            } catch (Exception e) {
+                Log.e("show_pill", "알약 사진 불러오기 실패", e);
+            }
+        }).start();
     }
 
     /** 이 휴대폰에 저장된 알람 시각. 없으면 "" */

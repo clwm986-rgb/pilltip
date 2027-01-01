@@ -10,13 +10,15 @@ public class PillMatcher {
 
     public static class Pill {
         public final String itemSeq, name;
-        final String front, back, shape, color;
+        final String front, back, shape, color, printFront, printBack;
 
         /** pills.db의 칸을 그대로 넣는다. null이어도 된다. */
         public Pill(String itemSeq, String name, String printFront, String printBack,
                     String shape, String color1, String color2) {
             this.itemSeq = itemSeq;
             this.name = name;
+            this.printFront = printFront == null ? "" : printFront;
+            this.printBack = printBack == null ? "" : printBack;
             front = norm(printFront);
             back = norm(printBack);
             this.shape = shape == null ? "" : shape;

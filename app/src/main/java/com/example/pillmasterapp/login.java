@@ -72,6 +72,14 @@ public class login extends SocialLogin {
         overridePendingTransition(R.transition.anim_slide_in_left, R.transition.anim_slide_out_right);
     }
 
+    // 취소하거나 실패하면 앞사람의 동의로 다른 사람이 로그인하지 않게 다시 받음
+    @Override
+    void setBusy(boolean busy) {
+        super.setBusy(busy);
+        // 이미 나간 화면의 늦은 실패는 새로 받은 동의를 지우지 않게 함
+        if (!busy && !isFinishing()) privacy_consent.clearPending(this);
+    }
+
     // 늦게 온 결과가 그사이 로그인한 다른 계정을 덮지 않게 함
     @Override
     boolean ignored() {

@@ -40,9 +40,11 @@ public class find_pharmacy extends AppCompatActivity {
 
     private static final int FAR = 50_000; // 이보다 멀면 한국 밖으로 봄
 
+    private static final int NEAR = 3_000; // 이 안에 없으면 먼 약국만 나온 까닭을 알림
+
     private final CancellationSignal cancel = new CancellationSignal();
     private ListView list;
-    private TextView note;
+    private TextView note, farNote;
     private RadioGroup filter;
     private Location here;
     private Parcelable place; // 다녀와서 되돌릴 목록 자리
@@ -58,6 +60,8 @@ public class find_pharmacy extends AppCompatActivity {
         list = findViewById(R.id.pharmacyList);
         note = (TextView) getLayoutInflater().inflate(R.layout.detail_note, list, false);
         list.addFooterView(note, null, false);
+        farNote = (TextView) getLayoutInflater().inflate(R.layout.detail_note, list, false);
+        farNote.setText("3km 안에 영업 중인 약국 없음\n가까운 약국은 전체에서 확인");
         filter = findViewById(R.id.pharmacyFilter);
         filter.setOnCheckedChangeListener((group, id) -> {
             if (here != null) load();
@@ -277,6 +281,8 @@ public class find_pharmacy extends AppCompatActivity {
         Ui.hideState(this);
         list.setVisibility(View.VISIBLE);
         note.setText("영업시간은 바뀔 수 있음, 방문 전 전화 확인 필요\n국립중앙의료원 자료, " + Pharmacy.made + " 기준");
+        list.removeHeaderView(farNote);
+        if (onlyOpen && found.get(0).meters > NEAR) list.addHeaderView(farNote, null, false);
         list.setAdapter(new ArrayAdapter<Pharmacy>(this, 0, found) {
             @NonNull
             @Override

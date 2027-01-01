@@ -10,6 +10,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.signature.ObjectKey;
 
 import java.io.File;
@@ -69,15 +70,21 @@ public class ListViewAdapter extends BaseAdapter {
         pillNameTextView.setText(detail);
         pillNameTextView.setVisibility(detail.isEmpty() ? View.GONE : View.VISIBLE);
 
-        // Firebase 이미지 URL을 Glide로 로딩
+        // 내가 찍은 사진은 사본을 남기지 않고, 식약처 사진만 저장해 둠
+        boolean mine = isFile(listViewItem.getImageUrl());
         Glide.with(context)
                 .load(listViewItem.getImageUrl())
+                .diskCacheStrategy(mine ? DiskCacheStrategy.NONE : DiskCacheStrategy.AUTOMATIC)
                 .signature(new ObjectKey(changedAt(listViewItem.getImageUrl()))) // 바꾼 사진이 바로 보이게
                 .placeholder(R.drawable.pill_placeholder)
                 .error(R.drawable.pill_placeholder)
                 .into(pillImageView);
 
         return convertView;
+    }
+
+    static boolean isFile(String imageUrl) {
+        return imageUrl != null && imageUrl.startsWith("file:");
     }
 
     private static long changedAt(String imageUrl) {
@@ -90,12 +97,13 @@ public class ListViewAdapter extends BaseAdapter {
     }
 
     // 아이템 데이터 추가 함수
-    public void addItem(String pillName, String nickname, String imageUrl, String time) {
+    public ListViewItem addItem(String pillName, String nickname, String imageUrl, String time) {
         ListViewItem item = new ListViewItem();
         item.setPill_name(pillName == null ? "" : pillName); // 별칭만 넣은 알람
         item.setNickname(nickname);
         item.setImageUrl(imageUrl);
         item.setTime(time);
         listViewItemList.add(item);
+        return item;
     }
 }

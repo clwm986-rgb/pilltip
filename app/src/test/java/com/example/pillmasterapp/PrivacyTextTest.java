@@ -57,6 +57,10 @@ public class PrivacyTextTest {
         Map<String, String> values = PrivacyText.blanks("# 설명 = 아님\n이름 = 약팁\n날짜 =\n");
         assertEquals("약팁 [날짜]", PrivacyText.fill("{{이름}} {{날짜}}", values));
         assertEquals(2, values.size());
+
+        String lines = "가\n- 이메일: {{문의 이메일}}\n나\n";
+        assertEquals("가\n나\n", PrivacyText.fill(lines, PrivacyText.blanks("문의 이메일 =")));
+        assertEquals("가\n- 이메일: a@b.c\n나\n", PrivacyText.fill(lines, PrivacyText.blanks("문의 이메일 = a@b.c")));
         assertFalse(PrivacyText.blanks(asset("blanks.txt")).get("동의 글 버전").isEmpty());
     }
 }

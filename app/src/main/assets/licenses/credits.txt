@@ -4,6 +4,7 @@
 병용금기: 식품의약품안전처, 공공데이터포털
 약국 정보: 국립중앙의료원, 공공데이터포털
 사진 인식 학습 자료: AI Hub 경구약제 이미지 데이터, NIH 알약 사진, MEDISEG (CC BY 4.0)
+Pill images by pill.gallery (https://pill.gallery), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), used to train the recognition model
 
 
 오픈소스

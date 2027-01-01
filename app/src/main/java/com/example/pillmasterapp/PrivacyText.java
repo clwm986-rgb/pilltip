@@ -71,8 +71,9 @@ class PrivacyText {
         return values;
     }
 
-    /** {{이름}}을 값으로 바꿈. 아직 값이 없으면 [이름]으로 보임 */
+    /** {{이름}}을 값으로 바꿈. 아직 값이 없으면 [이름]으로 보임. 문의 이메일이 없으면 그 줄을 뺌 */
     static String fill(String text, Map<String, String> values) {
+        if ("".equals(values.get("문의 이메일"))) text = text.replaceAll("(?m)^.*\\{\\{문의 이메일\\}\\}.*\\n?", "");
         for (Map.Entry<String, String> blank : values.entrySet()) {
             text = text.replace("{{" + blank.getKey() + "}}",
                     blank.getValue().isEmpty() ? "[" + blank.getKey() + "]" : blank.getValue());

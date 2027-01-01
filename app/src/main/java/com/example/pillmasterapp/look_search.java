@@ -23,9 +23,12 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InterruptedIOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -46,6 +49,9 @@ public class look_search extends AppCompatActivity {
     private EditText front, back;
     private Spinner shape, color1, color2;
     private String shapes, colors; // 사진에서 읽은 값. "원형,타원형"처럼 여러 개
+    private ArrayList<String> alike; // 사진과 비슷한 약의 번호. 못 골랐으면 null
+    private ArrayList<String> others; // 읽은 글자가 틀렸을 때의 후보
+    private String readText = ""; // 사진에서 읽어 넣은 글자
     private float[] mark;
     private Reading reading;
 
@@ -56,6 +62,10 @@ public class look_search extends AppCompatActivity {
         MutableLiveData<List<PillReader.Result>> pills;
         /** 읽은 알약의 자리. PillMark 참고 */
         volatile float[] mark;
+        /** 사진과 비슷한 약의 번호. 못 골랐으면 null */
+        volatile ArrayList<String> alike;
+        /** 읽은 글자가 틀렸다고 보고 고른 후보. 화면에 넣을 글자가 없으면 alike와 같음 */
+        volatile ArrayList<String> others;
         private Future<?> job;
 
         void start(Context app, String path) {
@@ -78,8 +88,10 @@ public class look_search extends AppCompatActivity {
                 List<PillReader.Result> read = reader.read(photo);
                 if (!read.isEmpty() && !known(app, read.get(0).text)) { // 자료에 없는 글자는 잘못 읽은 것
                     PillReader.Result r = read.get(0);
-                    read.set(0, new PillReader.Result(r.box, "", r.shapes, r.colors, r.confidence));
+                    read.set(0, new PillReader.Result(r.box, "", r.shapes, r.colors, r.confidence, r.score));
                 }
+                alike = read.isEmpty() ? null : alike(app, read.get(0).score, "");
+                others = read.isEmpty() || !sure(read.get(0)) ? alike : alike(app, read.get(0).score, read.get(0).text);
                 if (!read.isEmpty()) mark = PillMark.place(read.get(0).box, photo.getWidth(), photo.getHeight());
                 return read;
             } catch (OutOfMemoryError e) {
@@ -87,6 +99,18 @@ public class look_search extends AppCompatActivity {
                 Log.w("look_search", "메모리 부족, 사진을 줄여 다시 읽음", e);
             }
             return read(app, reader, path, size / 2);
+        }
+
+        /** 못 고르면 null. 그때는 글자, 모양, 색으로 찾음 */
+        private static ArrayList<String> alike(Context app, PhotoScore score, String wrong) throws InterruptedIOException {
+            try {
+                return PillDb.searchByPhoto(app, score, wrong);
+            } catch (InterruptedIOException e) {
+                throw e; // 화면을 나가면 다음 계산도 하지 않음
+            } catch (Exception e) {
+                Log.e("look_search", "비슷한 약 고르기 실패", e);
+                return null;
+            }
         }
 
         /** 자료를 못 읽으면 확인할 수 없으므로 글자만 비우고 모양과 색은 그대로 씀 */
@@ -124,7 +148,9 @@ public class look_search extends AppCompatActivity {
         ImageView photo = findViewById(R.id.look_photo);
         if (photoPath != null) {
             photo.setClipToOutline(true);
-            Glide.with(this).load(photoPath).into(photo);
+            Glide.with(this).load(photoPath)
+                    .diskCacheStrategy(DiskCacheStrategy.NONE) // 찍은 사진의 사본을 남기지 않음
+                    .into(photo);
         } else {
             photo.setVisibility(View.GONE);
         }
@@ -142,6 +168,9 @@ public class look_search extends AppCompatActivity {
         } else if (state != null && state.getString("notice") != null) {
             shapes = state.getString("shapes");
             colors = state.getString("colors");
+            alike = state.getStringArrayList("alike");
+            others = state.getStringArrayList("others");
+            readText = state.getString("readText");
             showMark(state.getFloatArray("mark"));
             notice(state.getString("notice"), state.getBoolean("failed") ? () -> readPhoto(path) : null);
         } else {
@@ -155,6 +184,9 @@ public class look_search extends AppCompatActivity {
         if (reading == null || reading.pills != null) return; // 읽는 중이면 다시 읽음
         state.putString("shapes", shapes);
         state.putString("colors", colors);
+        state.putStringArrayList("alike", alike);
+        state.putStringArrayList("others", others);
+        state.putString("readText", readText);
         state.putFloatArray("mark", mark);
         state.putString("notice", ((TextView) findViewById(R.id.look_notice)).getText().toString());
         state.putBoolean("failed", findViewById(R.id.look_retry).getVisibility() == View.VISIBLE);
@@ -187,14 +219,22 @@ public class look_search extends AppCompatActivity {
         // 그사이 직접 넣은 값은 그대로 둠
         boolean typed = front.getText().length() > 0 || back.getText().length() > 0;
         // 잘못 읽은 글자로 찾으면 맞는 약이 빠지므로 자신 없으면 비워 둠
-        boolean sure = pill.confidence >= MIN_CONFIDENCE && pill.text.length() > 1;
+        boolean sure = sure(pill);
+        readText = !typed && sure ? pill.text : "";
+        alike = reading.alike;
+        others = reading.others;
         if (!typed && sure) front.setText(pill.text);
         fill(shape, shapes);
         fill(color1, colors);
         notice((pills.size() > 1 ? "알약 " + pills.size() + "개 중 가장 큰 알약의 추정값" : "사진에서 읽은 추정값")
                 + "\n실제 약과 비교 후 수정 필요\n"
-                + (typed || sure ? "글자가 안 맞으면 지우고 모양과 색으로 검색"
+                + (typed || sure ? "글자가 안 맞으면 지운 뒤 검색"
                 : "글자는 읽기 어려움, 약에 적힌 글자 직접 입력 필요"), null);
+    }
+
+    /** 읽은 글자를 입력칸에 넣을 만한지 */
+    private static boolean sure(PillReader.Result pill) {
+        return pill.confidence >= MIN_CONFIDENCE && pill.text.length() > 1;
     }
 
     /** 여러 알약 중 어느 것을 읽었는지 사진에 네모로 표시 */
@@ -277,6 +317,12 @@ public class look_search extends AppCompatActivity {
         intent.putExtra("shape", shapeText);
         intent.putExtra("color", colorText);
         intent.putExtra("twoColors", twoColors);
+        // 읽은 값을 고치지 않았거나 틀린 글자를 지우기만 했으면 사진과 비슷한 순서로 보여 줌. 지운 글자의 약은 뒤로 보냄
+        boolean untouched = backText.isEmpty() && (frontText.isEmpty() || frontText.equals(readText))
+                && shapes != null && chosen(shape).equals(first(shapes))
+                && colors != null && chosen(color1).equals(first(colors)) && chosen(color2).isEmpty();
+        ArrayList<String> ids = frontText.isEmpty() && !readText.isEmpty() ? others : alike;
+        if (ids != null && untouched) intent.putStringArrayListExtra("alike", ids);
         startActivity(intent);
         overridePendingTransition(R.transition.anim_slide_in_left, R.transition.anim_slide_out_right);
     }

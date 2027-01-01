@@ -288,10 +288,10 @@ public class add_pill_user extends AppCompatActivity {
                 ? "\n이 휴대폰 알람" : "";
     }
 
-    /** 계정에 올린 알람은 복용중인 알약에서 지우므로, 이 휴대폰에만 있는 알람을 고칠 때만 표시 */
+    /** 저장된 알람을 고칠 때만 표시. 동의 전이거나 서버 저장이 거절된 알람은 복용중인 알약에 없어 여기서만 지울 수 있음 */
     private void showDeleteButton() {
         findViewById(R.id.delete_alarm).setVisibility(
-                PillAlarm.isShared(this, alarmId) ? View.VISIBLE : View.GONE);
+                PillAlarm.load(this, alarmId) != null ? View.VISIBLE : View.GONE);
     }
 
     private void deleteAlarm() {
@@ -300,13 +300,38 @@ public class add_pill_user extends AppCompatActivity {
         String name = alarm.optString("nickname");
         if (name.isEmpty()) name = alarm.optString("pillName");
         Ui.confirmDelete(this, name, alarm, () -> {
+            if (locked()) return;
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            boolean shared = PillAlarm.isShared(this, alarmId);
             if (!PillAlarm.delete(this, alarmId)) {
                 Toast.makeText(getApplicationContext(), "알람 삭제 실패, 저장 공간 확인 필요", Toast.LENGTH_LONG).show();
                 return;
             }
+            IntakeLog.today(this); // 안 먹은 오늘 것이 달력에 남지 않게
+            // 계정에 올렸을 수도 있으므로 같이 지움. 인터넷이 없으면 연결된 뒤 이어짐
+            if (user != null && !shared) {
+                Context app = getApplicationContext();
+                FirebaseFirestore.getInstance().collection("Users").document(user.getUid())
+                        .collection("Pills").document(String.valueOf(alarmId)).delete()
+                        .addOnFailureListener(e -> {
+                            // 서버에 없던 약일 수도 있어 알람은 되살리지 않음
+                            Log.e(TAG, "내 알약 삭제 실패", e);
+                            Toast.makeText(app, "계정에서 삭제 실패, 복용중인 알약에서 다시 삭제", Toast.LENGTH_LONG).show();
+                        });
+            }
             Toast.makeText(getApplicationContext(), "알람 삭제 완료", Toast.LENGTH_SHORT).show();
             after_back(null);
         });
+    }
+
+    /** 계정을 지우는 중이거나 고치는 사이 계정이 바뀌었으면 알리고 true */
+    private boolean locked() {
+        JSONObject alarm = PillAlarm.load(this, alarmId);
+        boolean other = alarm != null && !PillAlarm.isMine(alarm);
+        if (!delete_account.erasing && !other) return false;
+        Toast.makeText(this, other ? "로그인 계정이 바뀜, 알람을 다시 열기 필요" : "계정 삭제 중, 저장과 삭제 불가",
+                Toast.LENGTH_SHORT).show();
+        return true;
     }
 
     private boolean isSamePill(JSONObject alarm) {
@@ -418,10 +443,7 @@ public class add_pill_user extends AppCompatActivity {
     }
 
     private void saveAlarm(Calendar calendar, boolean on, String days) {
-        if (delete_account.erasing) {
-            Toast.makeText(this, "계정 삭제 중, 저장 불가", Toast.LENGTH_SHORT).show();
-            return;
-        }
+        if (locked()) return;
         // 저장을 다시 눌러도 같은 알람을 고쳐 쓰도록 번호를 유지
         if (alarmId == 0) alarmId = (int) (System.currentTimeMillis() & 0x7fffffff);
         if (!PillAlarm.save(this, alarmId, on, calendar.get(Calendar.HOUR_OF_DAY),
@@ -429,6 +451,7 @@ public class add_pill_user extends AppCompatActivity {
             Toast.makeText(this, "알람 저장 실패, 저장 공간 확인 필요", Toast.LENGTH_LONG).show();
             return;
         }
+        showDeleteButton(); // 서버 저장이 거절되면 이 화면에 남음
         // 안 고쳤으면 화면을 연 뒤에 위젯에서 체크해 줄어든 개수를 그대로 둠
         boolean sameLeft = stockLeft.getText().toString().trim().equals(shownLeft);
         // 모자란 채 0으로 보이던 것은 0 그대로 저장해도 새로 적은 것. 그사이 체크가 바뀌었으면 바뀐 개수를 둠

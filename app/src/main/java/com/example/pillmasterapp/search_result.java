@@ -53,13 +53,17 @@ public class search_result extends AppCompatActivity {
         String shape = in.getStringExtra("shape");
         String color = in.getStringExtra("color");
         String twoColors = in.getStringExtra("twoColors");
+        List<String> alike = in.getStringArrayListExtra("alike"); // 사진과 비슷한 약
 
         new Thread(() -> {
             try {
-                PillDb.LookResult result = PillDb.searchByLook(this, front, back, shape, color, twoColors);
-                List<Pill> pills = PillDb.findAll(this, page(result, 0));
+                PillDb.LookResult result = new PillDb.LookResult();
+                if (alike != null) result.ids.addAll(alike);
+                else result = PillDb.searchByLook(this, front, back, shape, color, twoColors);
+                PillDb.LookResult ready = result;
+                List<Pill> pills = PillDb.findAll(this, page(ready, 0));
                 runOnUiThread(() -> {
-                    found = result;
+                    found = ready;
                     addPills(pills);
                 });
             } catch (Exception e) {

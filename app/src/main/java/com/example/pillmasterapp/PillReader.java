@@ -39,13 +39,16 @@ public class PillReader implements AutoCloseable {
         public final String shapes, colors;
         /** 글자를 얼마나 확신하는지 0~1 */
         public final float confidence;
+        /** 사진과 비슷한 약을 고를 때 쓰는 점수. 읽지 않은 알약이면 null */
+        final PhotoScore score;
 
-        Result(RectF box, String text, String shapes, String colors, float confidence) {
+        Result(RectF box, String text, String shapes, String colors, float confidence, PhotoScore score) {
             this.box = box;
             this.text = text;
             this.shapes = shapes;
             this.colors = colors;
             this.confidence = confidence;
+            this.score = score;
         }
     }
 
@@ -114,7 +117,7 @@ public class PillReader implements AutoCloseable {
         List<RectF> boxes = detect(src);
         stopIfCancelled();
         for (RectF box : boxes) {
-            out.add(out.isEmpty() ? readOne(src, box) : new Result(box, "", "", "", 0));
+            out.add(out.isEmpty() ? readOne(src, box) : new Result(box, "", "", "", 0, null));
         }
         return out;
     }
@@ -167,9 +170,12 @@ public class PillReader implements AutoCloseable {
         float[] axis = longAxis(views.get(0));
         String best = "", shapes, colors;
         float conf = 0, blank = 0;
+        float[][][] whole;
+        float[][] shape, color;
         try (OnnxTensor t = tensor(views);
              OrtSession.Result r = reader.run(Collections.singletonMap("x", t))) {
             float[][][] text = (float[][][]) r.get(0).getValue();
+            whole = text;
             for (float[][] one : text) {
                 StringBuilder sb = new StringBuilder();
                 float c = decode(one, sb);
@@ -179,14 +185,16 @@ public class PillReader implements AutoCloseable {
                     best = sb.toString();
                 }
             }
-            shapes = top2((float[][]) r.get(1).getValue(), SHAPES);
-            colors = top2((float[][]) r.get(2).getValue(), COLORS);
+            shapes = top2(shape = (float[][]) r.get(1).getValue(), SHAPES);
+            colors = top2(color = (float[][]) r.get(2).getValue(), COLORS);
         }
         if (blank > .5f) { // 대부분의 방향에서 글자가 없다고 하면 빈 면이다 (reader.py의 best와 같다)
             best = "";
             conf = blank;
         }
-        if (axis == null || axis[4] <= 1.5f) return new Result(box, best, shapes, colors, conf);
+        if (axis == null || axis[4] <= 1.5f) {
+            return new Result(box, best, shapes, colors, conf, new PhotoScore(whole, null, shape, color));
+        }
 
         // 캡슐처럼 긴 약은 글자가 작게 보이므로 반쪽씩 크게 한 번 더 읽고, 더 확실할 때만 그 글자를 쓴다
         float x = box.centerX() + (axis[0] - SIZE / 2f) / k, y = box.centerY() + (axis[1] - SIZE / 2f) / k;
@@ -197,9 +205,10 @@ public class PillReader implements AutoCloseable {
                 views.add(draw(src, view(x + s * half * (float) Math.cos(a), y + s * half * (float) Math.sin(a), zoom, (float) -Math.toDegrees(a)), SIZE, edge));
             }
         }
+        float[][][] halves;
         try (OnnxTensor t = tensor(views);
              OrtSession.Result r = reader.run(Collections.singletonMap("x", t))) {
-            float[][][] text = (float[][][]) r.get(0).getValue();
+            float[][][] text = halves = (float[][][]) r.get(0).getValue();
             for (int i = 0; i < 4; i += 2) {
                 StringBuilder left = new StringBuilder(), right = new StringBuilder();
                 float l = decode(text[i], left), r2 = decode(text[i + 1], right);
@@ -212,7 +221,7 @@ public class PillReader implements AutoCloseable {
                 }
             }
         }
-        return new Result(box, best, shapes, colors, conf);
+        return new Result(box, best, shapes, colors, conf, new PhotoScore(whole, halves, shape, color));
     }
 
     /** 사진의 (x, y)가 가운데 오게 */
