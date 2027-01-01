@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Page">
+    <LinearLayout style="@style/TopBar">
+        <ImageButton
+            android:id="@+id/imageButton"
+            style="@style/BackButton"
+            android:onClick="login_back" />
+    </LinearLayout>
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingBottom="20dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp">
+            <ImageView
+                android:id="@+id/imageView2"
+                android:layout_width="188dp"
+                android:layout_height="66dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="120dp"
+                android:layout_marginBottom="24dp"
+                android:contentDescription="앱 로고 이미지"
+                android:src="@drawable/logo_main" />
+            <Space
+                android:layout_width="1dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+            <LinearLayout
+                android:id="@+id/kakao_login"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp"
+                android:background="@drawable/btn_kakao"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="54dp"
+                android:onClick="kakao_button"
+                android:paddingHorizontal="12dp">
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="24dp"
+                    android:adjustViewBounds="true"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/kakao_symbol" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="카카오 로그인"
+                    android:textColor="#D9000000"
+                    android:textSize="18sp" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/google_login"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/btn_google"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="54dp"
+                android:onClick="google_button"
+                android:paddingHorizontal="12dp">
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:adjustViewBounds="true"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/google_g" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Google 계정으로 로그인"
+                    android:textColor="#1F1F1F"
+                    android:textSize="18sp" />
+            </LinearLayout>
+            <Button
+                style="@style/AppButton"
+                android:layout_width="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:background="?attr/selectableItemBackground"
+                android:minHeight="48dp"
+                android:onClick="policy_click"
+                android:paddingHorizontal="20dp"
+                android:text="개인정보 처리방침"
+                android:textColor="@color/text_sub"
+                android:textSize="16sp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

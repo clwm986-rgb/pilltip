@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Page">
+    <LinearLayout style="@style/TopBar">
+        <ImageButton
+            android:id="@+id/imageButton"
+            style="@style/BackButton"
+            android:onClick="after_back" />
+        <TextView
+            android:id="@+id/add_title"
+            style="@style/Text.Title"
+            android:layout_width="0dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="알람 설정" />
+    </LinearLayout>
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingBottom="4dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/card_white"
+                android:padding="14dp">
+                <LinearLayout
+                    android:layout_width="100dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <ImageView
+                        android:id="@+id/imageView"
+                        android:layout_width="match_parent"
+                        android:layout_height="88dp"
+                        android:background="@drawable/photo_small"
+                        android:contentDescription="약 사진"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/pill_placeholder" />
+                    <Button
+                        android:id="@+id/button"
+                        style="@style/AppButton.Secondary"
+                        android:layout_marginTop="8dp"
+                        android:minHeight="48dp"
+                        android:padding="2dp"
+                        android:text="사진 등록하기"
+                        android:textSize="15sp" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/textView5"
+                        style="@style/Text.Sub"
+                        android:text="회사이름" />
+                    <TextView
+                        android:id="@+id/textView6"
+                        style="@style/Text"
+                        android:text="알약이름"
+                        android:textStyle="bold" />
+                    <EditText
+                        android:id="@+id/nick"
+                        style="@style/Field"
+                        android:layout_marginTop="10dp"
+                        android:hint="별칭을 입력하세요"
+                        android:inputType="text"
+                        android:minHeight="48dp"
+                        android:paddingHorizontal="12dp"
+                        android:textSize="17sp" />
+                </LinearLayout>
+            </LinearLayout>
+            <Switch
+                android:id="@+id/switch1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/card_white"
+                android:fontFamily="@font/font"
+                android:minHeight="58dp"
+                android:paddingHorizontal="18dp"
+                android:showText="false"
+                android:switchMinWidth="54dp"
+                android:text="복용 알림"
+                android:textColor="@color/text"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                android:thumb="@drawable/switch_thumb"
+                android:track="@drawable/switch_track" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/card_white"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
+                    style="@style/Text"
+                    android:text="남은 약"
+                    android:textStyle="bold" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            style="@style/Text.Label"
+                            android:labelFor="@+id/stock_left"
+                            android:text="지금 남은 개수" />
+                        <EditText
+                            android:id="@id/stock_left"
+                            style="@style/Field"
+                            android:hint="예: 30"
+                            android:imeOptions="actionNext"
+                            android:inputType="numberDecimal"
+                            android:maxLength="6" />
+                    </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            style="@style/Text.Label"
+                            android:labelFor="@+id/stock_amount"
+                            android:text="한 번에 먹는 개수" />
+                        <EditText
+                            android:id="@id/stock_amount"
+                            style="@style/Field"
+                            android:imeOptions="actionDone"
+                            android:inputType="numberDecimal"
+                            android:maxLength="5"
+                            android:text="1" />
+                    </LinearLayout>
+                </LinearLayout>
+                <TextView
+                    style="@style/Text.Sub"
+                    android:layout_marginTop="10dp"
+                    android:text="복용 체크하면 자동으로 줄고, 떨어지기 3일 전부터 알림. 비워 두면 사용 안 함" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/card_white"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
+                    android:id="@+id/textView"
+                    style="@style/Text"
+                    android:text="시간 설정"
+                    android:textStyle="bold" />
+                <TimePicker
+                    android:id="@+id/timePicker"
+                    style="@style/myTimePickerStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:theme="@style/TimePickerColors"
+                    android:timePickerMode="spinner" />
+                <TextView
+                    android:id="@+id/textView2"
+                    style="@style/Text"
+                    android:layout_marginBottom="8dp"
+                    android:text="주기 설정"
+                    android:textStyle="bold" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+                    <CheckBox
+                        android:id="@+id/Button_Mon"
+                        style="@style/Day"
+                        android:contentDescription="월요일"
+                        android:text="월" />
+                    <CheckBox
+                        android:id="@+id/Button_Tue"
+                        style="@style/Day"
+                        android:contentDescription="화요일"
+                        android:text="화" />
+                    <CheckBox
+                        android:id="@+id/Button_Wed"
+                        style="@style/Day"
+                        android:contentDescription="수요일"
+                        android:text="수" />
+                    <CheckBox
+                        android:id="@+id/Button_Thu"
+                        style="@style/Day"
+                        android:contentDescription="목요일"
+                        android:text="목" />
+                    <CheckBox
+                        android:id="@+id/Button_Fri"
+                        style="@style/Day"
+                        android:contentDescription="금요일"
+                        android:text="금" />
+                    <CheckBox
+                        android:id="@+id/Button_Sat"
+                        style="@style/Day"
+                        android:contentDescription="토요일"
+                        android:text="토" />
+                    <CheckBox
+                        android:id="@+id/Button_Sun"
+                        style="@style/Day"
+                        android:contentDescription="일요일"
+                        android:text="일" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="20dp"
+        android:paddingStart="20dp"
+        android:paddingEnd="10dp">
+        <Button
+            android:id="@+id/delete_alarm"
+            style="@style/AppButton.Danger"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="10dp"
+            android:layout_weight="1"
+            android:text="삭제하기"
+            android:visibility="gone" />
+        <Button
+            android:id="@+id/button2"
+            style="@style/AppButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="10dp"
+            android:layout_weight="1"
+            android:text="저장하기" />
+    </LinearLayout>
+</LinearLayout>

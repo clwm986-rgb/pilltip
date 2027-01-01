@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Page">
+    <LinearLayout style="@style/TopBar">
+        <ImageButton
+            android:id="@+id/imageButton"
+            style="@style/BackButton"
+            android:onClick="after_back" />
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+        <ImageView
+            android:id="@+id/imageView6"
+            android:layout_width="84dp"
+            android:layout_height="40dp"
+            android:contentDescription="앱 로고 이미지"
+            android:src="@drawable/logo_small" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/textView7"
+        style="@style/Text.Title"
+        android:layout_marginTop="14dp"
+        android:paddingHorizontal="20dp"
+        android:text="알약 이름을 입력하세요"
+        android:textSize="24sp" />
+    <SearchView
+        android:id="@+id/search_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/field"
+        android:closeIcon="@drawable/ic_close"
+        android:goIcon="@drawable/ic_search"
+        android:iconifiedByDefault="false"
+        android:minHeight="54dp"
+        android:queryBackground="@null"
+        android:queryHint=""
+        android:searchHintIcon="@null"
+        android:searchIcon="@null"
+        android:submitBackground="@null" />
+</LinearLayout>

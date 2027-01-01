@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Page">
+    <LinearLayout style="@style/TopBar">
+        <ImageButton
+            android:id="@+id/imageButton"
+            style="@style/BackButton"
+            android:onClick="after_back" />
+        <TextView
+            style="@style/Text.Title"
+            android:layout_width="0dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="개인정보 동의" />
+    </LinearLayout>
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="20dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/card_white"
+                android:orientation="vertical"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="10dp">
+                <CheckBox
+                    android:id="@+id/agreeAge"
+                    style="@style/CheckboxStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:button="@null"
+                    android:drawableStart="@drawable/dose_check"
+                    android:drawablePadding="12dp"
+                    android:gravity="center_vertical"
+                    android:minHeight="56dp"
+                    android:paddingVertical="8dp"
+                    android:text="[필수] 만 14세 이상입니다."
+                    android:textColor="@color/text"
+                    android:textSize="18sp" />
+                <CheckBox
+                    android:id="@+id/agreePersonal"
+                    style="@style/CheckboxStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:button="@null"
+                    android:drawableStart="@drawable/dose_check"
+                    android:drawablePadding="12dp"
+                    android:gravity="center_vertical"
+                    android:minHeight="56dp"
+                    android:paddingVertical="8dp"
+                    android:text="[필수] 개인정보 수집·이용에 동의합니다."
+                    android:textColor="@color/text"
+                    android:textSize="18sp" />
+                <Button
+                    style="@style/AppButton"
+                    android:layout_width="wrap_content"
+                    android:layout_marginStart="36dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:contentDescription="개인정보 수집·이용 내용 보기"
+                    android:minHeight="48dp"
+                    android:onClick="personal_click"
+                    android:text="내용 보기"
+                    android:textColor="@color/secondary_text"
+                    android:textSize="16sp" />
+                <CheckBox
+                    android:id="@+id/agreeHealth"
+                    style="@style/CheckboxStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:button="@null"
+                    android:drawableStart="@drawable/dose_check"
+                    android:drawablePadding="12dp"
+                    android:gravity="center_vertical"
+                    android:minHeight="56dp"
+                    android:paddingVertical="8dp"
+                    android:text="[필수] 건강에 관한 민감정보 수집·이용에 동의합니다."
+                    android:textColor="@color/text"
+                    android:textSize="18sp" />
+                <Button
+                    style="@style/AppButton"
+                    android:layout_width="wrap_content"
+                    android:layout_marginStart="36dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:contentDescription="민감정보 수집·이용 내용 보기"
+                    android:minHeight="48dp"
+                    android:onClick="health_click"
+                    android:text="내용 보기"
+                    android:textColor="@color/secondary_text"
+                    android:textSize="16sp" />
+            </LinearLayout>
+            <Button
+                style="@style/AppButton"
+                android:layout_width="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:background="?attr/selectableItemBackground"
+                android:minHeight="48dp"
+                android:onClick="policy_click"
+                android:paddingHorizontal="20dp"
+                android:text="개인정보 처리방침 보기"
+                android:textColor="@color/secondary_text"
+                android:textSize="17sp" />
+        </LinearLayout>
+    </ScrollView>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="20dp">
+        <Button
+            android:id="@+id/agreeButton"
+            style="@style/AppButton"
+            android:onClick="agree_click"
+            android:text="동의하고 로그인" />
+    </LinearLayout>
+</LinearLayout>

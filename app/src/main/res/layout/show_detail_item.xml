@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/card_white"
+    android:orientation="vertical"
+    android:padding="18dp">
+    <TextView
+        style="@style/Text.Sub"
+        android:text="품목명" />
+    <TextView
+        android:id="@+id/detail_pill_name"
+        style="@style/Text"
+        android:layout_marginTop="2dp" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginVertical="12dp"
+        android:background="@color/line" />
+    <TextView
+        style="@style/Text.Sub"
+        android:text="회사명" />
+    <TextView
+        android:id="@+id/company"
+        style="@style/Text"
+        android:layout_marginTop="2dp" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginVertical="12dp"
+        android:background="@color/line" />
+    <TextView
+        style="@style/Text.Sub"
+        android:text="성분" />
+    <TextView
+        android:id="@+id/ingredient"
+        style="@style/Text"
+        android:layout_marginTop="2dp" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginVertical="12dp"
+        android:background="@color/line" />
+    <TextView
+        style="@style/Text.Sub"
+        android:text="용법용량" />
+    <TextView
+        android:id="@+id/volumn"
+        style="@style/Text"
+        android:layout_marginTop="2dp" />
+</LinearLayout>

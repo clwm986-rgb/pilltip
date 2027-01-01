@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="150dp" android:height="52.5dp" android:viewportWidth="177.0" android:viewportHeight="62">
+<group android:translateX="-19" android:translateY="-19">
+<path android:pathData="M50 19a31 31 0 0 1 0 62H25a6 6 0 0 1 -6 -6V50a31 31 0 0 1 31 -31z">
+<aapt:attr name="android:fillColor">
+<gradient android:type="linear" android:startX="18" android:startY="18" android:endX="82" android:endY="82" android:startColor="#3F8DFF" android:endColor="#1357CF"/>
+</aapt:attr>
+</path>
+<group android:rotation="45" android:translateX="50" android:translateY="50">
+<path android:fillColor="#FFFFFF" android:pathData="M-10 0V-11a10 10 0 0 1 20 0V0z"/>
+<path android:fillColor="#A9CDFF" android:pathData="M-10 0V11a10 10 0 0 0 20 0V0z"/>
+</group>
+</group>
+<path android:fillColor="#17212E" android:pathData="M120.25 10.46H129.61V17.48H120.25ZM120.25 22.34H129.61V29.35H120.25ZM114.26 3.74H122.85V35.83H114.26ZM86.21 37.96H122.85V58.26H114.26V44.76H86.21ZM94.95 6.61Q99.22 6.61 102.61 8.36Q106 10.11 107.98 13.13Q109.96 16.16 109.96 20.06Q109.96 23.97 107.98 27.02Q106 30.07 102.61 31.79Q99.22 33.51 94.95 33.51Q90.74 33.51 87.35 31.79Q83.95 30.07 81.98 27.02Q80 23.97 80 20.06Q80 16.16 81.98 13.13Q83.95 10.11 87.35 8.36Q90.74 6.61 94.95 6.61ZM94.96 13.87Q93.1 13.87 91.6 14.57Q90.1 15.26 89.24 16.66Q88.38 18.06 88.38 20.06Q88.38 22.07 89.24 23.47Q90.1 24.86 91.6 25.58Q93.1 26.31 94.96 26.31Q96.87 26.31 98.34 25.58Q99.81 24.86 100.67 23.47Q101.53 22.07 101.53 20.06Q101.53 18.06 100.67 16.66Q99.81 15.26 98.34 14.57Q96.87 13.87 94.96 13.87ZM133.91 26.44H138.67Q144.2 26.44 148.44 26.35Q152.69 26.26 156.36 25.98Q160.03 25.71 163.77 25.12L164.58 31.82Q160.77 32.41 156.97 32.69Q153.16 32.96 148.76 33.05Q144.36 33.14 138.67 33.14H133.91ZM133.91 6.42H160.22V13.17H142.46V29.3H133.91ZM139.82 16.43H158.61V23.08H139.82ZM167.83 3.74H176.47V34.13H167.83ZM139.93 36.27H148.42V40.41H167.94V36.27H176.47V57.7H139.93ZM148.42 46.96V50.84H167.94V46.96Z"/>
+</vector>

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Page">
+    <LinearLayout style="@style/TopBar">
+        <ImageView
+            android:id="@+id/imageView5"
+            android:layout_width="110dp"
+            android:layout_height="39dp"
+            android:layout_marginStart="12dp"
+            android:contentDescription="앱 로고 이미지"
+            android:src="@drawable/logo_small" />
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+        <Button
+            android:id="@+id/myInfoButton"
+            style="@style/AppButton"
+            android:layout_width="wrap_content"
+            android:layout_marginEnd="-8dp"
+            android:background="?attr/selectableItemBackground"
+            android:drawableStart="@drawable/ic_person"
+            android:drawablePadding="6dp"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:onClick="my_info_click"
+            android:text="내 정보"
+            android:textColor="@color/text_sub"
+            android:textSize="17sp" />
+    </LinearLayout>
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingBottom="20dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp">
+            <include layout="@layout/today_card" />
+            <include layout="@layout/stock_banner" />
+            <include layout="@layout/conflict_banner" />
+            <LinearLayout
+                android:id="@+id/cameraButton"
+                style="@style/MenuCard"
+                android:background="@drawable/card_primary"
+                android:minHeight="92dp">
+                <ImageView
+                    style="@style/MenuIcon"
+                    android:background="@drawable/icon_bg_white"
+                    android:padding="11dp"
+                    android:src="@drawable/ic_camera" />
+                <TextView
+                    android:id="@+id/cameraText"
+                    style="@style/Text.Title"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="사진으로 검색 및 등록"
+                    android:textColor="#FFFFFF"
+                    android:textSize="20sp" />
+                <ImageView
+                    style="@style/NextIcon"
+                    android:src="@drawable/ic_next_white" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:baselineAligned="false">
+                <LinearLayout
+                    android:id="@+id/searchButton"
+                    style="@style/HomeTile"
+                    android:onClick="name_search_button">
+                    <ImageView
+                        style="@style/HomeTileIcon"
+                        android:src="@drawable/ic_search" />
+                    <Space
+                        android:layout_width="1dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+                    <TextView
+                        android:id="@+id/searchText"
+                        style="@style/HomeTileText"
+                        android:text="이름으로 검색" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/lookSearchButton"
+                    style="@style/HomeTile"
+                    android:layout_marginStart="12dp"
+                    android:onClick="look_search_click">
+                    <ImageView
+                        style="@style/HomeTileIcon"
+                        android:src="@drawable/ic_shapes" />
+                    <Space
+                        android:layout_width="1dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+                    <TextView
+                        style="@style/HomeTileText"
+                        android:text="모양과 색으로 찾기" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:baselineAligned="false">
+                <LinearLayout
+                    android:id="@+id/mypillButton"
+                    style="@style/HomeTile"
+                    android:onClick="show_pill_button">
+                    <ImageView
+                        style="@style/HomeTileIcon"
+                        android:src="@drawable/ic_pill" />
+                    <Space
+                        android:layout_width="1dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+                    <TextView
+                        android:id="@+id/mypillText"
+                        style="@style/HomeTileText"
+                        android:text="복용중인 알약" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/alarmButton"
+                    style="@style/HomeTile"
+                    android:layout_marginStart="12dp"
+                    android:onClick="alarm_click">
+                    <ImageView
+                        style="@style/HomeTileIcon"
+                        android:src="@drawable/ic_alarm" />
+                    <Space
+                        android:layout_width="1dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+                    <TextView
+                        android:id="@+id/alarmText"
+                        style="@style/HomeTileText"
+                        android:text="알람 설정" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/pharmacyButton"
+                style="@style/MenuCard">
+                <ImageView
+                    style="@style/MenuIcon"
+                    android:src="@drawable/ic_pin" />
+                <TextView
+                    style="@style/Text.Title"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_weight="1"
+                    android:text="약국 찾기"
+                    android:textSize="21sp" />
+                <ImageView style="@style/NextIcon" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

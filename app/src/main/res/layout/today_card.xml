@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/todayCard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/card_white"
+    android:orientation="vertical"
+    android:paddingHorizontal="18dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="6dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <TextView
+            style="@style/Text.Title"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="오늘 복용" />
+        <TextView
+            android:id="@+id/todayDate"
+            style="@style/Text.Sub"
+            android:layout_width="wrap_content" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/todayProgressRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center_vertical">
+        <ProgressBar
+            android:id="@+id/todayProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="0dp"
+            android:layout_height="10dp"
+            android:layout_weight="1"
+            android:importantForAccessibility="no"
+            android:progressDrawable="@drawable/dose_progress" />
+        <TextView
+            android:id="@+id/todayCount"
+            style="@style/Text"
+            android:layout_width="wrap_content"
+            android:layout_marginStart="12dp"
+            android:textColor="@color/secondary_text"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/todayList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:divider="@drawable/list_divider"
+        android:orientation="vertical"
+        android:showDividers="middle|end" />
+    <LinearLayout
+        android:id="@+id/todayEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <TextView
+            style="@style/Text"
+            android:layout_marginTop="8dp"
+            android:text="오늘 예정된 약 없음"
+            android:textColor="@color/text_sub" />
+        <Button
+            android:id="@+id/todayAdd"
+            style="@style/AppButton.Secondary"
+            android:layout_marginTop="12dp"
+            android:minHeight="50dp"
+            android:text="복용 알람 추가"
+            android:textSize="18sp" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/calendarButton"
+        style="@style/Text"
+        android:background="?android:attr/selectableItemBackground"
+        android:clickable="true"
+        android:drawableStart="@drawable/ic_calendar"
+        android:drawableEnd="@drawable/ic_next"
+        android:drawablePadding="8dp"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:minHeight="50dp"
+        android:text="복용 달력"
+        android:textColor="@color/secondary_text"
+        android:textSize="17sp"
+        android:textStyle="bold" />
+</LinearLayout>

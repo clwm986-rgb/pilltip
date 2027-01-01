@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">@color/bg</color>
+    <color name="colorPrimaryDark">@color/bg</color>
+    <color name="colorAccent">@color/primary</color>
+
+    <color name="bg">#F3F6FA</color>
+    <color name="card">#FFFFFF</color>
+    <color name="primary">#1763D6</color>
+    <color name="secondary">#E3EDFC</color>
+    <color name="secondary_text">#1257C4</color>
+    <color name="soft">#E8F1FF</color>
+    <color name="notice_text">#17407F</color>
+    <color name="text">#17212E</color>
+    <color name="text_sub">#5B6876</color>
+    <color name="hint">#66717E</color>
+    <color name="field_line">#D5DDE7</color>
+    <color name="line">#EDF0F4</color>
+    <color name="danger">#D33A3A</color>
+    <color name="photo_bg">#E3EBF5</color>
+    <color name="gray_button">#EBEEF2</color>
+    <color name="warn_bg">#FDECEC</color>
+    <color name="warn_text">#B32626</color>
+    <color name="low_bg">#FFF1DC</color>
+    <color name="low_text">#8A4B00</color>
+    <color name="text_deep">#36424F</color>
+</resources>

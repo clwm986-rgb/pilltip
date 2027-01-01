@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Page">
+    <LinearLayout style="@style/TopBar">
+        <ImageButton
+            android:id="@+id/imageButton"
+            style="@style/BackButton"
+            android:onClick="after_back" />
+        <TextView
+            style="@style/Text.Title"
+            android:layout_width="0dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="약국 찾기" />
+    </LinearLayout>
+    <RadioGroup
+        android:id="@+id/pharmacyFilter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="14dp">
+        <RadioButton
+            android:id="@+id/filterOpen"
+            style="@style/Chip"
+            android:checked="true"
+            android:text="영업 중" />
+        <RadioButton
+            android:id="@+id/filterAll"
+            style="@style/Chip"
+            android:text="전체" />
+    </RadioGroup>
+    <include layout="@layout/state_view" />
+    <ListView
+        android:id="@+id/pharmacyList"
+        style="@style/CardList"
+        android:background="@null"
+        android:divider="@drawable/gap_12"
+        android:dividerHeight="12dp"
+        android:footerDividersEnabled="true"
+        android:listSelector="@android:color/transparent" />
+</LinearLayout>

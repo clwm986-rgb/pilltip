@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Page">
+    <LinearLayout style="@style/TopBar">
+        <ImageButton
+            android:id="@+id/imageButton"
+            style="@style/BackButton"
+            android:onClick="after_back" />
+        <TextView
+            android:id="@+id/my_pill_text"
+            style="@style/Text.Title"
+            android:layout_width="0dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="복용중인 알약" />
+    </LinearLayout>
+    <include layout="@layout/state_view" />
+    <ListView
+        android:id="@+id/listview1"
+        style="@style/CardList" />
+</LinearLayout>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 불러오는 중, 결과 없음, 오류를 화면 가운데에 표시 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/state_box"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:visibility="gone">
+    <ProgressBar
+        android:id="@+id/state_progress"
+        android:layout_width="56dp"
+        android:layout_height="56dp" />
+    <ImageView
+        android:id="@+id/state_icon"
+        android:layout_width="88dp"
+        android:layout_height="88dp"
+        android:background="@drawable/state_icon_bg"
+        android:importantForAccessibility="no"
+        android:padding="25dp" />
+    <TextView
+        android:id="@+id/state_text"
+        style="@style/Text"
+        android:layout_marginTop="18dp"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center"
+        android:textSize="19sp"
+        android:textStyle="bold" />
+    <Button
+        android:id="@+id/state_retry"
+        style="@style/AppButton.Secondary"
+        android:layout_width="180dp"
+        android:layout_marginTop="20dp"
+        android:text="다시 시도" />
+    <Space
+        android:layout_width="1dp"
+        android:layout_height="56dp" />
+</LinearLayout>

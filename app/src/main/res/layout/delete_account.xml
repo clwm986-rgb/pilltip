@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Page">
+    <LinearLayout style="@style/TopBar">
+        <ImageButton
+            android:id="@+id/imageButton"
+            style="@style/BackButton"
+            android:onClick="after_back" />
+        <TextView
+            style="@style/Text.Title"
+            android:layout_width="0dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="계정 삭제" />
+    </LinearLayout>
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="20dp">
+            <TextView
+                style="@style/Text.Title"
+                android:layout_marginBottom="14dp"
+                android:text="삭제되는 내용" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/card_white"
+                android:orientation="vertical"
+                android:padding="18dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <TextView
+                        style="@style/Text"
+                        android:text="서버"
+                        android:textColor="@color/secondary_text"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        style="@style/Text"
+                        android:text="• 로그인 계정\n• 등록한 알약" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginTop="12dp">
+                    <TextView
+                        style="@style/Text"
+                        android:text="이 휴대폰"
+                        android:textColor="@color/secondary_text"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        style="@style/Text"
+                        android:text="• 이 계정의 복용 알람\n• 직접 찍은 알약 사진\n• 이 계정의 복용 기록" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/deleteKakao"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginTop="12dp">
+                    <TextView
+                        style="@style/Text"
+                        android:text="카카오"
+                        android:textColor="@color/secondary_text"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        style="@style/Text"
+                        android:text="• 약팁과 카카오 계정의 연결" />
+                </LinearLayout>
+            </LinearLayout>
+            <TextView
+                style="@style/Text"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/card_warn"
+                android:drawableStart="@drawable/ic_warn"
+                android:drawablePadding="10dp"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="8dp"
+                android:text="삭제 후 복구 불가"
+                android:textColor="@color/warn_text"
+                android:textStyle="bold" />
+            <TextView
+                style="@style/Text"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/notice_bg"
+                android:padding="16dp"
+                android:text="로그인 전에 만든 알람과 그 기록은 이 휴대폰에 남음. 알람은 첫 화면의 알람 설정에서 따로 삭제 가능"
+                android:textColor="@color/notice_text"
+                android:textSize="16sp" />
+            <TextView
+                android:id="@+id/deleteNotice"
+                style="@style/Text"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/notice_bg"
+                android:padding="16dp"
+                android:textColor="@color/notice_text"
+                android:textSize="16sp" />
+        </LinearLayout>
+    </ScrollView>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="20dp">
+        <Button
+            android:id="@+id/deleteCancel"
+            style="@style/AppButton.Gray"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:onClick="after_back"
+            android:text="취소" />
+        <Button
+            android:id="@+id/deleteButton"
+            style="@style/AppButton.Danger"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:onClick="delete_click"
+            android:text="계정 삭제" />
+    </LinearLayout>
+</LinearLayout>

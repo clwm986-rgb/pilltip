@@ -1,0 +1,9 @@
+name = "pilltip-login"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+send_metrics = false
+
+[vars]
+KAKAO_APP_ID = "카카오 앱 ID 숫자"

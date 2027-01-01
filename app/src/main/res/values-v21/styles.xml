@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="myTimePickerStyle" parent="@android:style/Widget.Material.Light.TimePicker">
+        <item name="android:colorControlNormal">@color/field_line</item>
+        <item name="android:textColorPrimary">@color/text</item>
+    </style>
+
+
+</resources>

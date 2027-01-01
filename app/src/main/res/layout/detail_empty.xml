@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:gravity="center"
+    android:minHeight="220dp"
+    android:orientation="vertical">
+    <ImageView
+        android:layout_width="88dp"
+        android:layout_height="88dp"
+        android:background="@drawable/state_icon_bg"
+        android:importantForAccessibility="no"
+        android:padding="25dp"
+        android:src="@drawable/ic_info" />
+    <TextView
+        android:id="@+id/empty_text"
+        style="@style/Text"
+        android:layout_marginTop="18dp"
+        android:gravity="center"
+        android:textSize="19sp"
+        android:textStyle="bold" />
+</LinearLayout>

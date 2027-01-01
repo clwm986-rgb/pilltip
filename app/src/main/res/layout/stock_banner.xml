@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/stockBanner"
+    style="@style/Text"
+    android:layout_marginTop="12dp"
+    android:background="@drawable/card_low_press"
+    android:clickable="true"
+    android:drawableStart="@drawable/ic_pill_low"
+    android:drawableEnd="@drawable/ic_next_low"
+    android:drawablePadding="10dp"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="56dp"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="8dp"
+    android:textColor="@color/low_text"
+    android:textStyle="bold"
+    android:visibility="gone" />
