@@ -59,10 +59,10 @@ public class show_pill extends AppCompatActivity {
 
     private void load() {
         if (FirebaseAuth.getInstance().getCurrentUser() == null) {
-            Ui.state(this, R.drawable.ic_info, "로그인 필요", null);
+            Ui.state(this, R.drawable.ic_info, "로그인 후 이용 가능", null);
             return;
         }
-        if (adapter.getCount() == 0) Ui.loading(this, "불러오는 중");
+        if (adapter.getCount() == 0) Ui.loading(this, "약 목록 불러오는 중");
 
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
@@ -75,17 +75,17 @@ public class show_pill extends AppCompatActivity {
                     adapter.notifyDataSetChanged();
                     if (e != null) {
                         Log.e("show_pill", "알약 목록 불러오기 실패", e);
-                        Ui.state(this, R.drawable.ic_info, "알약 목록 불러오기 실패", this::load);
+                        Ui.state(this, R.drawable.ic_info, "약 목록 불러오기 실패", this::load);
                         return;
                     }
 
                     if (querySnapshot.isEmpty()) {
                         // 서버 확인 전이거나 인터넷이 끊기면 빈 목록이 먼저 옴. 잠시 기다려도 답이 없으면 끊긴 것
                         if (querySnapshot.getMetadata().isFromCache()) {
-                            Ui.loading(this, "불러오는 중");
+                            Ui.loading(this, "약 목록 불러오는 중");
                             mlistView.postDelayed(offline, 5000);
                         } else {
-                            Ui.state(this, R.drawable.ic_pill_gray, "복용 중인 알약이 없습니다", null);
+                            Ui.state(this, R.drawable.ic_pill_gray, "복용 중인 약 없음", null);
                         }
                         return;
                     }

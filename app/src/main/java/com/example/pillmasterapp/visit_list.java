@@ -42,7 +42,7 @@ public class visit_list extends AppCompatActivity {
     private void load() {
         findViewById(R.id.visitScroll).setVisibility(View.GONE);
         findViewById(R.id.visitShareBox).setVisibility(View.GONE);
-        Ui.loading(this, "불러오는 중");
+        Ui.loading(this, "약 목록 불러오는 중");
         int mine = ++loads;
         VisitList.load(this, result -> {
             if (mine != loads) return;
@@ -94,7 +94,7 @@ public class visit_list extends AppCompatActivity {
             runOnUiThread(() -> {
                 v.setEnabled(true);
                 if (isFinishing() || isDestroyed()) return;
-                if (made == null) Toast.makeText(this, "PDF 만들기 실패, 저장 공간 확인 필요", Toast.LENGTH_LONG).show();
+                if (made == null) Toast.makeText(this, "PDF 생성 실패, 저장 공간 확인 필요", Toast.LENGTH_LONG).show();
                 else send(made);
             });
         }).start();

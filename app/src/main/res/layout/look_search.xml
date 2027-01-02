@@ -11,7 +11,7 @@
             android:layout_width="0dp"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:text="알약 찾기" />
+            android:text="약 검색" />
     </LinearLayout>
     <ScrollView
         android:layout_width="match_parent"
@@ -30,7 +30,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="116dp"
                 android:background="@drawable/photo_large"
-                android:contentDescription="찍은 사진"
+                android:contentDescription="촬영한 사진"
                 android:scaleType="fitCenter" />
             <TextView
                 android:id="@+id/look_notice"
@@ -56,7 +56,7 @@
                 android:id="@+id/look_front"
                 style="@style/Field"
                 android:layout_marginTop="0dp"
-                android:hint="모르면 비워 두기"
+                android:hint="모르는 경우 생략"
                 android:inputType="textCapCharacters|textNoSuggestions" />
             <TextView
                 style="@style/Text.Label"
@@ -65,7 +65,7 @@
                 android:id="@+id/look_back"
                 style="@style/Field"
                 android:layout_marginTop="0dp"
-                android:hint="모르면 비워 두기"
+                android:hint="모르는 경우 생략"
                 android:inputType="textCapCharacters|textNoSuggestions" />
             <TextView
                 style="@style/Text.Label"
@@ -116,5 +116,5 @@
             android:layout_marginHorizontal="20dp"
             android:layout_marginBottom="20dp"
             android:onClick="look_search_button"
-            android:text="검색하기" />
+            android:text="검색" />
 </LinearLayout>

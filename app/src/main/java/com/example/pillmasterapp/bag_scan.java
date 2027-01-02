@@ -185,11 +185,11 @@ public class bag_scan extends AppCompatActivity {
         visible(R.id.bagStart, state != READING && !list);
         visible(R.id.bagResult, list);
         visible(R.id.bagSaveBox, list);
-        if (state == READING) Ui.loading(this, "약봉투 읽는 중");
+        if (state == READING) Ui.loading(this, "약봉투 분석 중");
         else Ui.hideState(this);
         ((TextView) findViewById(R.id.bagGuide)).setText(state == NOTHING
-                ? "약 이름을 찾지 못함\n약 이름이 크게 보이게 다시 촬영 필요" : state == FAILED
-                ? "약봉투 읽기 실패\n다시 촬영 필요" : "약 이름과 복용법이 보이게\n약봉투를 펴서 촬영");
+                ? "약 이름을 찾지 못함, 다시 촬영 필요" : state == FAILED
+                ? "약봉투 분석 실패, 다시 촬영 필요" : "약 이름과 복용법이 보이게 촬영");
         if (list) showItems();
     }
 
@@ -222,7 +222,7 @@ public class bag_scan extends AppCompatActivity {
         View card = getLayoutInflater().inflate(R.layout.bag_item, box, false);
         CheckBox name = card.findViewById(R.id.bagName);
         name.setSaveEnabled(false); // 카드마다 번호가 같아 화면이 되살아날 때 값이 섞임
-        name.setText(item.pill != null ? item.pill.name : item.candidates.isEmpty() ? "약 선택 필요" : "비슷한 약 " + item.candidates.size() + "개, 선택 필요");
+        name.setText(item.pill != null ? item.pill.name.replace("(", "\u200B(") : item.candidates.isEmpty() ? "약 선택 필요" : "유사한 약 " + item.candidates.size() + "개, 선택 필요");
         name.setTextColor(getResources().getColor(item.pill == null ? R.color.warn_text : R.color.text));
         name.setChecked(item.on);
 
@@ -230,18 +230,18 @@ public class bag_scan extends AppCompatActivity {
         String company = item.pill == null || item.pill.company == null ? "" : item.pill.company;
         List<String> lines = new ArrayList<>();
         if (!company.isEmpty()) lines.add(company);
-        if (!item.read.isEmpty()) lines.add("읽은 글자: " + item.read);
-        if (!item.use.isEmpty()) lines.add("읽은 복용법: " + item.use);
-        else if (!item.read.isEmpty()) lines.add("복용법 확인 불가, 직접 입력 필요");
+        if (!item.read.isEmpty()) lines.add("인식된 글자: " + item.read);
+        if (!item.use.isEmpty()) lines.add("인식된 복용법: " + item.use);
+        else if (!item.read.isEmpty()) lines.add("복용법 미확인, 직접 입력 필요");
         read.setText(TextUtils.join("\n", lines));
         visible(read, read.length() > 0);
         TextView caution = card.findViewById(R.id.bagGuessed);
         List<String> cautions = new ArrayList<>();
-        if (item.pill == null && item.unsure) cautions.add("봉투와 용량이나 제형이 다름, 직접 선택 필요");
-        if (item.pill != null && item.guessed) cautions.add("이름이 조금 다름, 확인 필요");
+        if (item.pill == null && item.unsure) cautions.add("용량 또는 제형 불일치, 직접 선택 필요");
+        if (item.pill != null && item.guessed) cautions.add("이름이 일부 다름, 확인 필요");
         if (item.pill != null && item.uncompared) cautions.add("용량 비교 불가, 확인 필요");
-        if (hasAlarm(this, item)) cautions.add("이미 알람이 있는 약, 더 받아 온 경우에만 선택");
-        if (item.notDaily) cautions.add("매일 복용하는 약이 아닐 수 있음, 확인 필요");
+        if (hasAlarm(this, item)) cautions.add("알림 등록된 약, 추가 수령 시에만 선택");
+        if (item.notDaily) cautions.add("매일 복용하는 약인지 확인 필요");
         caution.setText(TextUtils.join("\n", cautions));
         visible(caution, !cautions.isEmpty());
 
@@ -332,7 +332,7 @@ public class bag_scan extends AppCompatActivity {
                     if (!reading.items.contains(item)) reading.items.add(item);
                     showItems();
                 })
-                .setPositiveButton("이름으로 검색", (dialog, which) -> search(item))
+                .setPositiveButton("이름 검색", (dialog, which) -> search(item))
                 .setNegativeButton("닫기", null).show();
     }
 
@@ -343,12 +343,12 @@ public class bag_scan extends AppCompatActivity {
         }
         View view = getLayoutInflater().inflate(R.layout.bag_search, null);
         EditText input = view.findViewById(R.id.bagQuery);
-        new AlertDialog.Builder(this).setTitle("약 이름으로 검색").setView(view)
+        new AlertDialog.Builder(this).setTitle("약 이름 검색").setView(view)
                 .setPositiveButton("검색", (dialog, which) -> {
                     String query = input.getText().toString().trim();
                     if (query.isEmpty()) return;
                     find(query, pills -> {
-                        if (pills == null) toast("검색 실패");
+                        if (pills == null) toast("약 검색 실패");
                         else if (pills.isEmpty()) toast("검색 결과 없음");
                         else pick(pills.size() == PillDb.LIMIT ? "검색 결과 " + PillDb.LIMIT + "개까지 표시" : "검색 결과", pills, item);
                     });
@@ -393,7 +393,7 @@ public class bag_scan extends AppCompatActivity {
                 return;
             }
             if (seen.contains(item.pill.id)) {
-                toast("두 번 들어간 약 확인 필요: " + item.pill.name);
+                toast("중복된 약 확인 필요\n" + item.pill.name);
                 return;
             }
             seen.add(item.pill.id);
@@ -401,21 +401,21 @@ public class bag_scan extends AppCompatActivity {
             for (int i = 0; i < item.slots.length; i++) {
                 if (!item.slots[i]) continue;
                 if (times.contains(reading.minutes[i])) {
-                    toast("같은 시각이 두 번 선택됨: " + item.pill.name);
+                    toast("복용 시간 중복 선택됨\n" + item.pill.name);
                     return;
                 }
                 times.add(reading.minutes[i]);
             }
             if (times.isEmpty()) {
-                toast("복용 시간 선택 필요: " + item.pill.name);
+                toast("복용 시간 선택 필요\n" + item.pill.name);
                 return;
             }
             if (amount(item) <= 0) {
-                toast("1회 개수 확인 필요: " + item.pill.name);
+                toast("1회 개수 확인 필요\n" + item.pill.name);
                 return;
             }
             if (!item.days.isEmpty() && (days(item) < 1 || days(item) > BagText.MOST_DAYS)) {
-                toast("복용 일수 확인 필요: " + item.pill.name);
+                toast("복용 일수 확인 필요\n" + item.pill.name);
                 return;
             }
         }
@@ -439,8 +439,8 @@ public class bag_scan extends AppCompatActivity {
             }
             text.append(stockText(item)).append('\n');
         }
-        if (ends) text.append("끝나는 날이 지나면 알람 없음");
-        if (goesOn) text.append(ends ? "\n" : "").append(ends ? "나머지 약은 " : "").append("직접 끌 때까지 매일 알람");
+        if (ends) text.append("종료일 이후에는 알림 없음");
+        if (goesOn) text.append(ends ? "\n" : "").append(ends ? "나머지 약은 " : "").append("직접 끌 때까지 매일 알림");
         new AlertDialog.Builder(this).setTitle("약 " + count + "개 등록 확인").setMessage(text)
                 .setPositiveButton("등록", (dialog, which) -> checkNotification())
                 .setNegativeButton("다시 확인", null).show();
@@ -460,15 +460,15 @@ public class bag_scan extends AppCompatActivity {
             // 로그인 없이 만든 식구의 알람일 수도 있어 별칭을 보여 줌
             name = alarm.optString("nickname").isEmpty() ? "" : "(" + alarm.optString("nickname") + ")";
             if (!alarm.optString("end").isEmpty()) {
-                changes.add("\n먼저 있던 알람" + name + (later.isEmpty() ? "의 끝나는 날 없앰" : "을 " + PillAlarm.dayText(later) + "까지로 늘림"));
+                changes.add("\n기존 알림" + name + (later.isEmpty() ? " 종료일 삭제" : " 종료일 " + PillAlarm.dayText(later) + "로 연장"));
             }
             double amount = alarm.optDouble("amount", 1);
             if (amount != amount(item)) {
-                changes.add("\n먼저 있던 알람" + name + "을 1회 " + Stock.number(amount) + "개에서 " + Stock.number(amount(item)) + "개로 바꿈");
+                changes.add("\n기존 알림" + name + " 1회 " + Stock.number(amount) + "개에서 " + Stock.number(amount(item)) + "개로 변경");
             }
         }
-        StringBuilder text = new StringBuilder(!everyDay(item, slot) ? "\n이미 알람" + name + " 있음, 나머지 요일도 등록 안 됨"
-                : changes.isEmpty() ? ", 같은 시각 알람" + name + "이 있어 제외" : "");
+        StringBuilder text = new StringBuilder(!everyDay(item, slot) ? "\n기존 알림" + name + " 있음, 나머지 요일도 등록되지 않음"
+                : changes.isEmpty() ? ", 기존 알림" + name + "이 있어 제외" : "");
         for (String change : changes) text.append(change);
         return text.toString();
     }
@@ -481,9 +481,9 @@ public class bag_scan extends AppCompatActivity {
             List<Integer> same = findSame(item, i, "1111111");
             if (same.isEmpty() ? !Stock.counts(this, item.pill.id, item.pill.name) : counted(same) == 0) continue;
             if (days(item) > 0) got += days(item) * amount(item);
-            else if (same.isEmpty() || PillAlarm.laterEnd(this, same, Calendar.getInstance(), 0) != null) return "남은 개수 지움, 다시 적기 필요\n";
+            else if (same.isEmpty() || PillAlarm.laterEnd(this, same, Calendar.getInstance(), 0) != null) return "남은 개수 삭제됨, 다시 입력 필요\n";
         }
-        return got == 0 ? "" : "남은 개수에 " + Stock.number(got) + "개 더함\n";
+        return got == 0 ? "" : "남은 개수에 " + Stock.number(got) + "개 추가\n";
     }
 
     /** 남은 개수를 적어 둔 알람. 없으면 0 */
@@ -526,8 +526,8 @@ public class bag_scan extends AppCompatActivity {
             save();
             return;
         }
-        new AlertDialog.Builder(this).setTitle("알림 꺼짐")
-                .setMessage("복용 시간이 되어도 알림 표시 불가\n휴대폰 설정에서 약팁 알림 허용 필요")
+        new AlertDialog.Builder(this).setTitle("알림이 꺼진 상태")
+                .setMessage("복용 시간이 되어도 알림이 오지 않음\n휴대폰 설정에서 약팁 알림 허용 필요")
                 .setPositiveButton("설정 열기", (dialog, which) -> Ui.openNotificationSettings(this, appOff))
                 .setNegativeButton("그대로 등록", (dialog, which) -> save()).show();
     }
@@ -543,7 +543,7 @@ public class bag_scan extends AppCompatActivity {
 
     private void save() {
         if (delete_account.erasing) {
-            toast("계정 삭제 중, 저장과 삭제 불가");
+            toast("계정 삭제 중에는 저장·삭제 불가");
             return;
         }
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
@@ -580,7 +580,10 @@ public class bag_scan extends AppCompatActivity {
                     }
                     if (full) break;
                     int counted = counted(before);
-                    if (counted != 0 && (got > 0 || later != null)) Stock.refill(this, counted, got);
+                    if (counted != 0 && (got > 0 || later != null)) {
+                        Stock.refill(this, counted, got);
+                        changed = true;
+                    }
                     reading.saved.add(key(item, i));
                     if (changed) added = true;
                     else skipped = true;
@@ -608,7 +611,7 @@ public class bag_scan extends AppCompatActivity {
             Context app = getApplicationContext();
             batch.commit().addOnFailureListener(e -> {
                 Log.e("bag_scan", "내 알약 저장 실패", e);
-                Toast.makeText(app, "내 알약 저장 실패, 알람은 휴대폰에 저장됨", Toast.LENGTH_LONG).show();
+                Toast.makeText(app, "‘복용 중인 약’에 저장 실패\n알림은 휴대폰에 저장 완료", Toast.LENGTH_LONG).show();
             });
         }
         if (full) {
@@ -629,7 +632,7 @@ public class bag_scan extends AppCompatActivity {
     public void camera_click(View v) {
         if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, 1);
-            Toast.makeText(this, "카메라 권한 필요", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "카메라 권한 허용 필요", Toast.LENGTH_SHORT).show();
             return;
         }
         Intent camera = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
@@ -674,7 +677,7 @@ public class bag_scan extends AppCompatActivity {
             super.onBackPressed();
             return;
         }
-        new AlertDialog.Builder(this).setTitle("등록하지 않고 나가기").setMessage("읽은 약 목록 삭제")
+        new AlertDialog.Builder(this).setTitle("등록하지 않고 나가기").setMessage("인식된 약 목록이 삭제됨")
                 .setPositiveButton("나가기", (dialog, which) -> finish())
                 .setNegativeButton("계속 등록", null).show();
     }

@@ -32,6 +32,8 @@
     </style>
     <!-- Custom font style 일괄적용 -->
     <style name="TextViewStyle" parent="@android:style/Widget.DeviceDefault.TextView">
+        <!-- 단어 가운데에서 줄이 바뀌지 않게 함. Android 13부터 -->
+        <item name="android:lineBreakWordStyle" tools:targetApi="33">phrase</item>
         <item name="android:fontFamily">@font/font</item>
     </style>
 
@@ -48,6 +50,7 @@
     </style>
 
     <style name="CheckboxStyle" parent="@android:style/Widget.DeviceDefault.CompoundButton.CheckBox">
+        <item name="android:lineBreakWordStyle" tools:targetApi="33">phrase</item>
         <item name="android:fontFamily">@font/font</item>
     </style>
 
@@ -146,7 +149,7 @@
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">48dp</item>
         <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
-        <item name="android:contentDescription">뒤로가기</item>
+        <item name="android:contentDescription">뒤로</item>
         <item name="android:src">@drawable/ic_back</item>
     </style>
 

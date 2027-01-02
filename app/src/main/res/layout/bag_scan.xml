@@ -11,7 +11,7 @@
             android:layout_width="0dp"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:text="약봉투로 등록" />
+            android:text="약봉투 등록" />
     </LinearLayout>
     <include layout="@layout/state_view" />
     <LinearLayout
@@ -70,7 +70,7 @@
                 android:layout_marginBottom="12dp"
                 android:background="@drawable/notice_bg"
                 android:padding="16dp"
-                android:text="약봉투와 비교 후 등록 필요\n매일 복용으로 등록, 요일은 알람 설정에서 변경"
+                android:text="약봉투와 비교 후 등록 필요\n매일 알림으로 등록, 요일은 추후 변경"
                 android:textColor="@color/notice_text"
                 android:textSize="16sp" />
             <LinearLayout
@@ -133,7 +133,7 @@
             <Button
                 style="@style/AppButton.Secondary"
                 android:onClick="add_click"
-                android:text="빠진 약 추가" />
+                android:text="누락된 약 추가" />
         </LinearLayout>
     </ScrollView>
     <LinearLayout

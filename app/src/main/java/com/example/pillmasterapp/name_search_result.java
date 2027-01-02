@@ -30,7 +30,7 @@ public class name_search_result extends AppCompatActivity {
         if (pillName != null && !pillName.trim().isEmpty()) {
             search(pillName);
         } else {
-            Ui.state(this, R.drawable.ic_search_gray, "검색어 없음", null);
+            Ui.state(this, R.drawable.ic_search_gray, "약 이름 입력 필요", null);
         }
 
         mlistView.setOnItemClickListener((parent, view, position, id) -> {
@@ -46,14 +46,14 @@ public class name_search_result extends AppCompatActivity {
     }
 
     private void search(String pillName) {
-        Ui.loading(this, "검색 중");
+        Ui.loading(this, "약 검색 중");
         new Thread(() -> {
             try {
                 List<Pill> pills = PillDb.searchByName(this, pillName);
                 runOnUiThread(() -> showResult(pills));
             } catch (Exception e) {
                 Log.e("name_search_result", "검색 실패", e);
-                runOnUiThread(() -> Ui.state(this, R.drawable.ic_info, "검색 실패", () -> search(pillName)));
+                runOnUiThread(() -> Ui.state(this, R.drawable.ic_info, "약 검색 실패", () -> search(pillName)));
             }
         }).start();
     }
@@ -68,7 +68,7 @@ public class name_search_result extends AppCompatActivity {
         adapter.notifyDataSetChanged();
 
         if (pills.size() == PillDb.LIMIT) {
-            Toast.makeText(this, "결과가 많아 " + PillDb.LIMIT + "개만 표시", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "검색 결과 중 " + PillDb.LIMIT + "개만 표시", Toast.LENGTH_SHORT).show();
         }
     }
 }

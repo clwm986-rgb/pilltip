@@ -119,7 +119,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
                     Ui.loadPhoto(this, Uri.fromFile(new File(mCurrentPhotoPath)), Ui.PHOTO_SIZE));
         } catch (IOException e) {
             Log.e(TAG, "사진 열기 실패", e);
-            Toast.makeText(this, "사진 열기 실패", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "사진을 열 수 없음", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -139,7 +139,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
 
     public void search_button(View v) {
         // 돌아왔을 때 "검색 중"으로 남지 않게 되돌림
-        buttonEvent.setText("검색하기");
+        buttonEvent.setText("검색");
 
         Intent intent = new Intent(this, look_search.class);
         intent.putExtra("photoPath", mCurrentPhotoPath);
@@ -182,7 +182,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     private void dispatchTakePictureIntent() {
         if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, 1);
-            Toast.makeText(this, "카메라 권한 필요", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "카메라 권한 허용 필요", Toast.LENGTH_SHORT).show();
             return;
         }
         Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);

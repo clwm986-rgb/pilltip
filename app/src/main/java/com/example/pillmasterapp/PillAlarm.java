@@ -136,7 +136,7 @@ class PillAlarm {
         String end = alarm.optString("end");
         return String.format(Locale.KOREA, "%02d:%02d %s", alarm.optInt("hour"), alarm.optInt("minute"),
                 !alarm.optBoolean("on") ? "꺼짐" : end.isEmpty() ? "켜짐"
-                        : ended(alarm) ? dayText(end) + " 종료" : "켜짐, " + dayText(end) + "까지");
+                        : ended(alarm) ? dayText(end) + " 종료" : "켜짐 · " + dayText(end) + "까지");
     }
 
     /** 끝나는 날이 지난 알람인지. 예전에 저장한 알람에는 끝나는 날이 없음 */

@@ -28,8 +28,8 @@ public class show_detail extends AppCompatActivity {
         tabHost1.setup();
 
         Ui.addTab(tabHost1, "기본 정보", R.id.content1);
-        Ui.addTab(tabHost1, "효능 효과", R.id.content2);
-        Ui.addTab(tabHost1, "주의 사항", R.id.content3);
+        Ui.addTab(tabHost1, "효능·효과", R.id.content2);
+        Ui.addTab(tabHost1, "주의사항", R.id.content3);
         tab2 = findViewById(R.id.tab2);
         tab3 = findViewById(R.id.tab3);
 
@@ -52,7 +52,7 @@ public class show_detail extends AppCompatActivity {
     // 알약 등록하기 버튼 클릭 시: 보고 있던 알약을 등록 화면으로 전달
     public void add_pill(View v) {
         if (pill == null) {
-            Toast.makeText(this, "알약 정보 없음", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "약 정보 없음", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -79,7 +79,7 @@ public class show_detail extends AppCompatActivity {
     private void showDetail(Pill pill) {
         if (isFinishing() || isDestroyed()) return;
         if (pill == null) {
-            Toast.makeText(this, "알약 정보 없음", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "약 정보 없음", Toast.LENGTH_SHORT).show();
             Ui.showPill(this, null, null, tab2, tab3);
             return;
         }

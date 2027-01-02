@@ -90,7 +90,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:onClick="show_detail_back"
-            android:text="뒤로가기" />
+            android:text="뒤로" />
         <Button
             android:id="@+id/add_pill"
             style="@style/AppButton"
@@ -99,6 +99,6 @@
             android:layout_weight="1"
             android:layout_marginStart="10dp"
             android:onClick="add_pill"
-            android:text="알약 등록하기" />
+            android:text="약 등록" />
     </LinearLayout>
 </LinearLayout>

@@ -88,7 +88,7 @@ public class find_pharmacy extends AppCompatActivity {
         note = (TextView) getLayoutInflater().inflate(R.layout.detail_note, list, false);
         list.addFooterView(note, null, false);
         farNote = (TextView) getLayoutInflater().inflate(R.layout.detail_note, list, false);
-        farNote.setText("3km 안에 영업 중인 약국 없음\n가까운 약국은 전체에서 확인");
+        farNote.setText("3km 이내 영업 중인 약국 없음\n가까운 약국은 ‘전체’ 목록에서 확인");
         from = findViewById(R.id.pharmacyFrom);
         filter = findViewById(R.id.pharmacyFilter);
         filter.setOnCheckedChangeListener((group, id) -> {
@@ -167,7 +167,7 @@ public class find_pharmacy extends AppCompatActivity {
     private void showNoPermission() {
         boolean canAsk = ActivityCompat.shouldShowRequestPermissionRationale(
                 this, Manifest.permission.ACCESS_COARSE_LOCATION);
-        message("가까운 약국을 찾으려면 위치 권한 필요", canAsk ? "권한 허용" : "설정 열기", () -> {
+        message("약국 찾기에 위치 권한 필요", canAsk ? "권한 허용" : "설정 열기", () -> {
             if (canAsk) askPermission();
             else openAppSettings();
         });
@@ -221,7 +221,7 @@ public class find_pharmacy extends AppCompatActivity {
         LocationManager manager = manager();
         if (LocationManagerCompat.isLocationEnabled(manager)) {
             hideList();
-            Ui.loading(this, "위치 확인 중");
+            Ui.loading(this, "현재 위치 확인 중");
             list.postDelayed(watch, EVERY);
         } else {
             showOff();
@@ -274,7 +274,7 @@ public class find_pharmacy extends AppCompatActivity {
         // 알린 뒤에도 계속 읽어, 위치가 오면 바로 보여 줌
         if (here == null && started != 0 && SystemClock.elapsedRealtime() - started > WAIT) {
             started = 0;
-            message("위치 확인 실패", "다시 시도", this::locate);
+            message("현재 위치 확인 실패", "다시 시도", this::locate);
         }
     }
 
@@ -285,9 +285,9 @@ public class find_pharmacy extends AppCompatActivity {
         boolean exact = exact();
         from.setVisibility(shown.isEmpty() ? View.GONE : View.VISIBLE);
         String before = minutes > 0 ? minutes + "분 전 " : "";
-        from.setText(!exact ? before + "대략적인 위치 기준, 눌러서 정확한 위치 허용"
-                : minutes > 0 ? before + "위치 기준, 지금 위치 확인 중"
-                : here.getAccuracy() > ROUGH ? "대략적인 위치 기준, 정확한 위치 확인 중" : "지금 위치 기준");
+        from.setText(!exact ? before + "대략적인 위치 기준, 눌러서 변경"
+                : minutes > 0 ? before + "위치 기준, 현재 위치 확인 중"
+                : here.getAccuracy() > ROUGH ? "대략적인 위치 기준, 정확한 위치 확인 중" : "현재 위치 기준");
         from.setOnClickListener(exact ? null : v -> openAppSettings());
         from.setClickable(!exact);
     }
@@ -305,7 +305,7 @@ public class find_pharmacy extends AppCompatActivity {
         if (!quiet) {
             shown = null;
             hideList();
-            Ui.loading(this, "검색 중");
+            Ui.loading(this, "약국 검색 중");
         }
         new Thread(() -> {
             List<Pharmacy> found = null;
@@ -339,12 +339,12 @@ public class find_pharmacy extends AppCompatActivity {
 
     private void show(List<Pharmacy> found, boolean onlyOpen) {
         if (found == null) {
-            message("약국 찾기 실패", "다시 시도", this::load);
+            message("약국 검색 실패", "다시 시도", this::load);
             return;
         }
         while (!found.isEmpty() && found.get(found.size() - 1).meters > FAR) found.remove(found.size() - 1);
         if (found.isEmpty()) {
-            message(onlyOpen ? "영업 중으로 확인된 가까운 약국 없음\n전체에서 골라 전화 확인 필요" : "가까운 약국 없음", "다시 시도", this::locate);
+            message(onlyOpen ? "영업 중으로 확인된 약국 없음\n‘전체’ 목록에서 전화로 확인 필요" : "주변 약국 없음", "다시 시도", this::locate);
             shown = found;
             place = null;
             return;
@@ -352,7 +352,7 @@ public class find_pharmacy extends AppCompatActivity {
         shown = found;
         Ui.hideState(this);
         list.setVisibility(View.VISIBLE);
-        note.setText("영업시간은 바뀔 수 있음, 방문 전 전화 확인 필요\n국립중앙의료원 자료, " + Pharmacy.made + " 기준");
+        note.setText(Ui.headline("방문 전 전화로 영업시간 확인 필요\n자료: 국립중앙의료원, " + Pharmacy.made + " 기준"));
         list.removeHeaderView(farNote);
         if (onlyOpen && found.get(0).meters > NEAR) list.addHeaderView(farNote, null, false);
         showFrom();
@@ -403,7 +403,7 @@ public class find_pharmacy extends AppCompatActivity {
             startActivity(new Intent(action, uri));
         } catch (ActivityNotFoundException e) {
             if (other != null) open(other, action, null);
-            else Toast.makeText(this, "열 수 있는 앱 없음", Toast.LENGTH_SHORT).show();
+            else Toast.makeText(this, "연결할 수 있는 앱 없음", Toast.LENGTH_SHORT).show();
         }
     }
 

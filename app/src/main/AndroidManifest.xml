@@ -46,14 +46,16 @@
         <activity android:name=".MainActivity" android:exported="false"/>
         <activity android:name=".after_login" android:exported="false"/>
         <activity android:name=".add_pill_user" android:exported="false"/>
-        <activity android:name=".login" android:exported="false"/>
+        <!-- 로그인하는 중에 화면이 바뀌어도 이어서 함. 새로 만들면 다른 로그인을 또 누를 수 있음 -->
+        <activity android:name=".login" android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density|fontScale"/>
         <activity android:name=".my_info" android:exported="false"/>
         <activity android:name=".credits" android:exported="false"/>
         <activity android:name=".privacy_policy" android:exported="false"/>
         <activity android:name=".privacy_consent" android:exported="false"/>
-        <!-- 삭제하는 중에 화면을 돌려도 이어서 함 -->
+        <!-- 삭제하는 중에 화면을 돌리거나 어두운 화면으로 바꿔도 이어서 함 -->
         <activity android:name=".delete_account" android:exported="false"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"/>
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density|fontScale"/>
 
         <!-- 카카오 로그인을 마치고 앱으로 돌아오는 길 -->
         <activity
@@ -116,7 +118,7 @@
         <receiver
             android:name=".TodayWidget"
             android:exported="false"
-            android:label="오늘 복용">
+            android:label="오늘 복용할 약">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>

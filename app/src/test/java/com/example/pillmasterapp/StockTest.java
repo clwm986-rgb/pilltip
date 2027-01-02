@@ -39,9 +39,9 @@ public class StockTest {
 
     @Test
     public void tellsWhenPillsRunOut() {
-        assertEquals("3개 남음, 1월 4일까지", new Stock(3, 3).text(NEW_YEAR));
-        assertEquals("0.5개 남음, 오늘까지", new Stock(0.5, 0).text(NEW_YEAR));
-        assertEquals("1개 남음, 곧 부족", new Stock(1, -1).text(NEW_YEAR));
+        assertEquals("3개 남음 · 1월 4일까지", new Stock(3, 3).text(NEW_YEAR));
+        assertEquals("0.5개 남음 · 오늘까지", new Stock(0.5, 0).text(NEW_YEAR));
+        assertEquals("1개 남음 · 곧 부족", new Stock(1, -1).text(NEW_YEAR));
         assertEquals("남은 약 없음", new Stock(0, -1).text(NEW_YEAR));
         assertEquals("24개 남음", new Stock(24, 24).text(NEW_YEAR));
         assertEquals("5개 남음", new Stock(5, Stock.NO_PLAN).text(NEW_YEAR));
@@ -67,22 +67,22 @@ public class StockTest {
         care.add(PillCare.PREGNANT, "가", "위험");
         care.add(PillCare.PREGNANT, "나", "");
         assertEquals("임산부 주의", care.banner());
-        assertEquals("어르신 주의 정보 확인하지 못함", PillCare.notChecked(care));
+        assertEquals("고령자 주의 정보 미확인\n의사 또는 약사와 상담 필요", PillCare.notChecked(care));
         care.similar.add(PillCare.SENIOR);
-        assertEquals("임산부 주의, 어르신 확인 필요", care.banner());
+        assertEquals("임산부 주의 · 고령자 상담 필요", care.banner());
         assertEquals(null, PillCare.notChecked(care));
         care.similar.clear();
-        assertEquals("가: 위험\n나: 자료에 사유 없음", care.reasons.get(PillCare.PREGNANT));
+        assertEquals("가: 위험\n나: 자료에 사유 미기재", care.reasons.get(PillCare.PREGNANT));
         care.add(PillCare.SENIOR, "가", "");
-        assertEquals("임산부·어르신 주의", care.banner());
+        assertEquals("임산부·고령자 주의", care.banner());
         assertEquals("", care.unknown());
 
         PillCare missing = new PillCare();
-        assertEquals("임산부·어르신 주의 정보 확인하지 못함", PillCare.notChecked(missing));
-        assertEquals("임산부·어르신 주의 정보 확인하지 못함", PillCare.notChecked(null));
+        assertEquals("임산부·고령자 주의 정보 미확인\n의사 또는 약사와 상담 필요", PillCare.notChecked(missing));
+        assertEquals("임산부·고령자 주의 정보 미확인\n의사 또는 약사와 상담 필요", PillCare.notChecked(null));
         assertEquals("임부금기·노인주의", missing.unknown());
         missing.similar.add(PillCare.SENIOR);
-        assertEquals("어르신 확인 필요", missing.banner());
+        assertEquals("고령자 상담 필요", missing.banner());
     }
 
     private static double mark(IntakeLog.Dose dose, boolean done, double left, double amount, long counted) {

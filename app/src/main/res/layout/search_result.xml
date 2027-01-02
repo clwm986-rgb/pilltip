@@ -12,7 +12,7 @@
             android:layout_width="0dp"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:text="검색결과" />
+            android:text="검색 결과" />
     </LinearLayout>
     <include layout="@layout/state_view" />
     <TextView
@@ -22,7 +22,7 @@
         android:layout_marginBottom="14dp"
         android:background="@drawable/notice_bg"
         android:padding="16dp"
-        android:text="비슷한 후보 목록\n실제 약의 글자, 모양, 색과 직접 비교 필요"
+        android:text="유사한 약 목록, 실제 약과 비교 필요"
         android:textColor="@color/notice_text"
         android:textSize="16sp"
         android:visibility="gone" />

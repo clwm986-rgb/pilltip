@@ -15,7 +15,7 @@
             style="@style/Text.Title"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:text="오늘 복용" />
+            android:text="오늘 복용할 약" />
         <TextView
             android:id="@+id/todayDate"
             style="@style/Text.Sub"
@@ -59,14 +59,14 @@
         <TextView
             style="@style/Text"
             android:layout_marginTop="8dp"
-            android:text="오늘 예정된 약 없음"
+            android:text="오늘 복용할 약 없음"
             android:textColor="@color/text_sub" />
         <Button
             android:id="@+id/todayAdd"
             style="@style/AppButton.Secondary"
             android:layout_marginTop="12dp"
             android:minHeight="50dp"
-            android:text="복용 알람 추가"
+            android:text="복용 알림 추가"
             android:textSize="18sp" />
     </LinearLayout>
     <TextView

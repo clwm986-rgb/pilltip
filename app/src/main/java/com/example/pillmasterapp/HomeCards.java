@@ -122,9 +122,9 @@ class HomeCards {
     }
 
     private static SpannableString doseText(CheckBox row, IntakeLog.Dose dose, boolean signedIn) {
-        String line = dose.time + "   " + dose.name;
+        String line = dose.time + "   " + dose.name.replace("(", "\u200B("); // 긴 이름은 괄호 앞에서 줄바꿈
         // 로그인 없이 만든 알람은 이 휴대폰을 쓰는 모두에게 보임
-        String shared = signedIn && dose.uid.isEmpty() ? "\n이 휴대폰 알람" : "";
+        String shared = signedIn && dose.uid.isEmpty() ? "\n이 휴대폰 전용 알림" : "";
         Stock stock = Stock.of(row.getContext(), dose.id);
         String left = stock == null ? "" : "\n" + stock.text(Calendar.getInstance());
         SpannableString text = new SpannableString(line + shared + left);
@@ -151,7 +151,7 @@ class HomeCards {
         List<Integer> ids = Stock.soonAlarms(activity);
         TextView banner = activity.findViewById(R.id.stockBanner);
         banner.setVisibility(ids.isEmpty() ? View.GONE : View.VISIBLE);
-        banner.setText("곧 떨어지는 약 " + ids.size() + "개");
+        banner.setText("곧 소진되는 약 " + ids.size() + "개");
         banner.setOnClickListener(v -> {
             if (ids.size() == 1) {
                 openAlarm(activity, ids.get(0));
@@ -164,7 +164,7 @@ class HomeCards {
                 names[i] = (name.isEmpty() ? alarm.optString("pillName") : name)
                         + "\n" + Stock.of(activity, ids.get(i)).text(Calendar.getInstance());
             }
-            new AlertDialog.Builder(activity).setTitle("곧 떨어지는 약")
+            new AlertDialog.Builder(activity).setTitle("곧 소진되는 약")
                     .setItems(names, (dialog, which) -> openAlarm(activity, ids.get(which)))
                     .setNegativeButton("닫기", null).show();
         });
@@ -186,7 +186,7 @@ class HomeCards {
             if (result == null) Log.e("HomeCards", "병용금기 확인 실패");
             int count = result == null ? 0 : result.conflicts.size();
             banner.setVisibility(result == null || count > 0 ? View.VISIBLE : View.GONE);
-            banner.setText(result == null ? "같이 먹으면 안 되는 약 확인 실패" : "같이 먹으면 안 되는 약 " + count + "건");
+            banner.setText(result == null ? "병용금기 확인 실패" : "함께 복용하면 안 되는 약 " + count + "건");
             // 자주 나오는 안내라 진짜 경고가 묻히지 않게 작게 표시
             note.setVisibility(result != null && count == 0 && result.incomplete() ? View.VISIBLE : View.GONE);
         });

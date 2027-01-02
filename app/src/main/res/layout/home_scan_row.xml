@@ -16,7 +16,7 @@
             android:layout_weight="1" />
         <TextView
             style="@style/HomeTileText"
-            android:text="약봉투로 등록" />
+            android:text="약봉투 등록" />
     </LinearLayout>
     <LinearLayout
         android:id="@+id/barcodeButton"
@@ -31,6 +31,6 @@
             android:layout_weight="1" />
         <TextView
             style="@style/HomeTileText"
-            android:text="바코드로 찾기" />
+            android:text="바코드 검색" />
     </LinearLayout>
 </LinearLayout>

@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
+import android.graphics.Typeface;
 import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Build;
@@ -14,6 +15,7 @@ import android.os.Environment;
 import android.provider.Settings;
 import android.text.SpannableString;
 import android.text.style.LeadingMarginSpan;
+import android.text.style.StyleSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -118,7 +120,7 @@ class Ui {
         ImageView image = activity.findViewById(R.id.state_icon);
         show(image, icon != 0);
         image.setImageResource(icon);
-        ((TextView) activity.findViewById(R.id.state_text)).setText(text);
+        ((TextView) activity.findViewById(R.id.state_text)).setText(headline(text));
         View button = activity.findViewById(R.id.state_retry);
         show(button, retry != null);
         button.setOnClickListener(v -> retry.run());
@@ -130,8 +132,8 @@ class Ui {
 
     /** 무엇을 지우는지 보여 주고 확인받기. 다른 휴대폰에서 만든 알람은 시각을 몰라 alarm이 null */
     static void confirmDelete(Activity activity, String name, JSONObject alarm, Runnable delete) {
-        confirm(activity, "알약 삭제", alarm == null ? name : name + "\n복용 알람 " + PillAlarm.timeText(alarm),
-                "알약과 복용 알람, 사진 모두 삭제\n삭제 후 복구 불가", delete);
+        confirm(activity, "약 삭제", alarm == null ? name : name + "\n복용 알림 " + PillAlarm.timeText(alarm),
+                "약, 복용 알림, 사진 모두 삭제\n삭제 후에는 복구할 수 없음", delete);
     }
 
     static void confirm(Activity activity, String title, String target, String body, Runnable delete) {
@@ -180,7 +182,7 @@ class Ui {
         }
         text(activity, R.id.company, pill.company);
         // 성분 칸은 자료에 따로 없고 약 이름의 괄호 안에 들어 있음
-        text(activity, R.id.ingredient, "약 이름 참고");
+        text(activity, R.id.ingredient, "제품명 참고");
         text(activity, R.id.volumn, pill.howToUseText());
 
         showCare(activity, pill.care, caution);
@@ -212,7 +214,7 @@ class Ui {
     /** 주의 탭의 임부금기와 노인주의. care가 null이면 자료를 읽지 못한 것 */
     private static void showCare(Activity activity, PillCare care, LinearLayout caution) {
         if (care == null) {
-            addNote(caution, "임부금기·노인주의 확인 실패\n임산부와 어르신은 의사 또는 약사에게 확인 필요");
+            addNote(caution, "임부금기·노인주의 확인 실패\n임산부·고령자는 의사·약사와 상담 필요");
             return;
         }
         for (Map.Entry<String, String> entry : care.reasons.entrySet()) {
@@ -223,20 +225,28 @@ class Ui {
             caution.addView(view);
         }
         for (String kind : care.similar) {
-            PillCards.Card card = new PillCards.Card(kind + " 확인 필요");
-            card.lines.add("같은 성분의 다른 약은 식약처 " + kind + " 자료에 있음. 이 약은 자료에 없어 확인하지 못함. 바르는 약이나 눈약은 해당하지 않을 수 있음");
+            PillCards.Card card = new PillCards.Card(kind + " 여부 미확인");
+            card.lines.add("식약처 " + kind + " 자료에 없어 미확인\n동일 성분의 다른 약은 자료에 있음\n바르는 약, 안약은 예외일 수 있음\n의사 또는 약사와 상담 필요");
             card.warning = true;
             addCard(caution, card);
         }
         String unknown = care.unknown();
-        addNote(caution, "임의로 복용을 멈추지 말고 의사 또는 약사에게 확인 필요\n"
-                + (unknown.isEmpty() ? "" : unknown + " 여부 확인하지 못함. 자료에 없어도 안전하다는 뜻은 아님\n")
-                + "식약처 자료, " + care.made + " 기준");
+        addNote(caution, "임의로 복용 중단 금지\n의사 또는 약사와 먼저 상담 필요\n"
+                + (unknown.isEmpty() ? "" : unknown + " 여부 미확인\n자료에 없어도 안전하다는 의미는 아님\n")
+                + "자료: 식약처, " + care.made + " 기준");
+    }
+
+    /** 첫 줄을 굵게 해서 긴 안내의 요점이 먼저 보이게 함 */
+    static CharSequence headline(String text) {
+        SpannableString styled = new SpannableString(text);
+        int end = text.indexOf('\n');
+        styled.setSpan(new StyleSpan(Typeface.BOLD), 0, end < 0 ? text.length() : end, 0);
+        return styled;
     }
 
     private static void addNote(LinearLayout parent, String text) {
         TextView note = (TextView) LayoutInflater.from(parent.getContext()).inflate(R.layout.detail_note, parent, false);
-        note.setText(text);
+        note.setText(headline(text));
         parent.addView(note);
     }
 
@@ -246,7 +256,7 @@ class Ui {
 
     private static void addEmpty(LinearLayout parent) {
         View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.detail_empty, parent, false);
-        ((TextView) view.findViewById(R.id.empty_text)).setText(Pill.NO_INFO);
+        ((TextView) view.findViewById(R.id.empty_text)).setText(headline(Pill.NO_INFO));
         parent.addView(view);
     }
 

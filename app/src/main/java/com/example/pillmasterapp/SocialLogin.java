@@ -158,7 +158,7 @@ abstract class SocialLogin extends AppCompatActivity {
         forgetKakao();
         setBusy(false);
         Log.e("login", "로그인 실패", e);
-        Toast.makeText(getApplicationContext(), failTitle() + ": " + errorText(e), Toast.LENGTH_LONG).show();
+        Toast.makeText(getApplicationContext(), failTitle() + "\n" + errorText(e), Toast.LENGTH_LONG).show();
     }
 
     String failTitle() {
@@ -167,9 +167,9 @@ abstract class SocialLogin extends AppCompatActivity {
 
     String errorText(Throwable e) {
         if (e instanceof FirebaseNetworkException || e instanceof NetworkError || e instanceof TimeoutError
-                || e instanceof java.io.IOException) return "인터넷 연결 확인 필요";
-        if (e instanceof NoCredentialException) return "휴대폰에 구글 계정 추가 필요";
-        if (e instanceof FirebaseTooManyRequestsException) return "시도 횟수 초과, 잠시 후 재시도 필요";
-        return "잠시 후 재시도 필요";
+                || e instanceof java.io.IOException) return "인터넷 연결 확인 후 다시 시도";
+        if (e instanceof NoCredentialException) return "휴대폰에 구글 계정 등록 후 다시 시도";
+        if (e instanceof FirebaseTooManyRequestsException) return "시도 횟수 초과, 잠시 후 다시 시도";
+        return "잠시 후 다시 시도";
     }
 }

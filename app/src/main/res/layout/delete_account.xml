@@ -27,7 +27,7 @@
             <TextView
                 style="@style/Text.Title"
                 android:layout_marginBottom="14dp"
-                android:text="삭제되는 내용" />
+                android:text="삭제되는 정보" />
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -40,13 +40,13 @@
                     android:orientation="vertical">
                     <TextView
                         style="@style/Text"
-                        android:text="서버"
+                        android:text="서버에 저장된 정보"
                         android:textColor="@color/secondary_text"
                         android:textSize="17sp"
                         android:textStyle="bold" />
                     <TextView
                         style="@style/Text"
-                        android:text="• 로그인 계정\n• 등록한 알약" />
+                        android:text="• 로그인 계정\n• 등록한 약" />
                 </LinearLayout>
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -55,13 +55,13 @@
                     android:layout_marginTop="12dp">
                     <TextView
                         style="@style/Text"
-                        android:text="이 휴대폰"
+                        android:text="이 휴대폰에 저장된 정보"
                         android:textColor="@color/secondary_text"
                         android:textSize="17sp"
                         android:textStyle="bold" />
                     <TextView
                         style="@style/Text"
-                        android:text="• 이 계정의 복용 알람\n• 직접 찍은 알약 사진\n• 이 계정의 복용 기록" />
+                        android:text="• 이 계정의 복용 알림\n• 직접 촬영한 약 사진\n• 이 계정의 복용 기록" />
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/deleteKakao"
@@ -77,7 +77,7 @@
                         android:textStyle="bold" />
                     <TextView
                         style="@style/Text"
-                        android:text="• 약팁과 카카오 계정의 연결" />
+                        android:text="• 약팁과 카카오 계정 연결" />
                 </LinearLayout>
             </LinearLayout>
             <TextView
@@ -90,7 +90,7 @@
                 android:minHeight="56dp"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="8dp"
-                android:text="삭제 후 복구 불가"
+                android:text="삭제 후에는 복구할 수 없음"
                 android:textColor="@color/warn_text"
                 android:textStyle="bold" />
             <TextView
@@ -98,7 +98,7 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/notice_bg"
                 android:padding="16dp"
-                android:text="로그인 전에 만든 알람과 그 기록은 이 휴대폰에 남음. 알람은 첫 화면의 알람 설정에서 따로 삭제 가능"
+                android:text="@string/delete_keeps"
                 android:textColor="@color/notice_text"
                 android:textSize="16sp" />
             <TextView

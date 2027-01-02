@@ -45,7 +45,7 @@ public class search_result extends AppCompatActivity {
     }
 
     private void search() {
-        Ui.loading(this, "검색 중");
+        Ui.loading(this, "약 검색 중");
 
         Intent in = getIntent();
         String front = in.getStringExtra("front");
@@ -68,7 +68,7 @@ public class search_result extends AppCompatActivity {
                 });
             } catch (Exception e) {
                 Log.e("search_result", "검색 실패", e);
-                runOnUiThread(() -> Ui.state(this, R.drawable.ic_info, "검색 실패", this::search));
+                runOnUiThread(() -> Ui.state(this, R.drawable.ic_info, "약 검색 실패", this::search));
             }
         }).start();
     }
@@ -88,7 +88,7 @@ public class search_result extends AppCompatActivity {
                 Log.e("search_result", "더 보기 실패", e);
                 runOnUiThread(() -> {
                     moreButton.setEnabled(true);
-                    Toast.makeText(getApplicationContext(), "더 보기 실패", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getApplicationContext(), "추가 목록 불러오기 실패", Toast.LENGTH_SHORT).show();
                 });
             }
         }).start();
@@ -107,17 +107,17 @@ public class search_result extends AppCompatActivity {
         if (shown == all) listView.removeFooterView(more);
         else if (listView.getFooterViewsCount() == 0) listView.addFooterView(more, null, false);
 
-        String text = "비슷한 후보 목록\n실제 약의 글자, 모양, 색과 직접 비교 필요";
+        String text = "유사한 약 목록, 실제 약과 비교 필요";
         if (shown < all) {
-            text += String.format(Locale.KOREA, shown < found.best ? "\n가장 비슷한 약 %,d개 중 %,d개 표시"
-                    : "\n비슷한 약 %,d개 중 %,d개 표시", shown < found.best ? found.best : all, shown);
+            text += String.format(Locale.KOREA, shown < found.best ? "\n가장 유사한 약 %,d개 중 %,d개 표시"
+                    : "\n유사한 약 %,d개 중 %,d개 표시", shown < found.best ? found.best : all, shown);
             Intent in = getIntent();
             if ((in.getStringExtra("front") + in.getStringExtra("back")).isEmpty()) {
-                text += "\n약에 적힌 글자를 넣으면 좁혀짐";
+                text += "\n글자 입력 시 더 정확한 검색 가능";
             }
         }
         TextView notice = findViewById(R.id.result_notice);
-        notice.setText(text);
+        notice.setText(Ui.headline(text));
         notice.setVisibility(View.VISIBLE);
     }
 

@@ -19,10 +19,10 @@ public class pill_conflicts extends AppCompatActivity {
     }
 
     private void load() {
-        Ui.loading(this, "확인 중");
+        Ui.loading(this, "병용금기 확인 중");
         PillConflict.check(this, result -> {
             if (result == null) {
-                Ui.state(this, R.drawable.ic_info, "확인 실패\n의사 또는 약사에게 확인 필요", this::load);
+                Ui.state(this, R.drawable.ic_info, "병용금기 확인 실패\n의사 또는 약사와 상담 필요", this::load);
             } else {
                 Ui.hideState(this);
                 show(result);
@@ -40,23 +40,25 @@ public class pill_conflicts extends AppCompatActivity {
             list.addView(view);
         }
         if (result.conflicts.isEmpty()) {
-            note(list, result.compared < 2 ? "비교할 수 있는 약이 2개보다 적어 확인하지 못함"
-                    : "식약처 병용금기 자료에서 찾은 내용 없음");
+            note(list, result.compared < 2 ? "병용금기를 확인하지 못함\n사유: 비교 가능한 약이 2개 미만\n의사 또는 약사와 상담 필요"
+                    : "식약처 자료에서 찾은 내용 없음\n안전하다는 의미는 아님\n의사 또는 약사와 상담 필요");
         }
-        note(list, "임의로 복용을 멈추지 말고 의사 또는 약사에게 확인 필요");
+        note(list, "임의로 복용 중단 금지\n의사 또는 약사와 먼저 상담 필요");
         if (!result.unknown.isEmpty()) {
-            note(list, "어떤 약인지 몰라 확인하지 못함: " + TextUtils.join(", ", result.unknown));
+            note(list, "병용금기를 확인하지 못한 약\n" + TextUtils.join("\n", result.unknown)
+                    + "\n사유: 제품 정보 없음\n의사 또는 약사와 상담 필요");
         }
         if (!result.missing.isEmpty()) {
-            note(list, "병용금기 자료에 없어 확인하지 못함: " + TextUtils.join(", ", result.missing));
+            note(list, "병용금기를 확인하지 못한 약\n" + TextUtils.join("\n", result.missing)
+                    + "\n사유: 식약처 병용금기 자료에 없음\n의사 또는 약사와 상담 필요");
         }
-        if (result.offline) note(list, "인터넷 연결 안 됨, 다른 휴대폰에서 등록한 약은 빠졌을 수 있음");
-        note(list, "목록에 없어도 안전하다는 뜻은 아님. 식약처 병용금기 자료에 있는 성분끼리만 비교하며 음식, 건강기능식품은 포함되지 않음\n식약처 자료, " + result.made + " 기준");
+        if (result.offline) note(list, "인터넷 연결 안 됨\n다른 휴대폰에서 등록한 약 누락 가능");
+        note(list, "목록에 없어도 안전하다는 의미는 아님\n비교 제외: 음식, 건강기능식품\n자료: 식약처 병용금기, " + result.made + " 기준");
     }
 
     private void note(ViewGroup list, String text) {
         TextView view = (TextView) getLayoutInflater().inflate(R.layout.detail_note, list, false);
-        view.setText(text);
+        view.setText(Ui.headline(text));
         list.addView(view);
     }
 

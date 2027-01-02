@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name"> 약팁 </string>
-    <string name="widget_about">오늘 먹을 약 확인 및 체크</string>
+    <string name="widget_about">오늘 복용할 약 확인 및 체크</string>
     <string name="myAppName"> 약팁 </string>
     <string name="other_color">다른 색 <small>(두 가지 색일 때)</small></string>
+    <string name="delete_keeps"><b>이 휴대폰에 남는 정보</b>\n로그인 전에 등록한 알림과 해당 기록\n알림은 ‘복용 알림’에서 별도 삭제 가능</string>
 </resources>

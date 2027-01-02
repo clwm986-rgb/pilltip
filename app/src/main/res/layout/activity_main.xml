@@ -20,7 +20,7 @@
                 android:layout_gravity="start"
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="16dp"
-                android:contentDescription="앱 로고 이미지"
+                android:contentDescription="약팁 로고"
                 android:src="@drawable/logo_main" />
             <include layout="@layout/today_card" />
             <include layout="@layout/stock_banner" />
@@ -41,7 +41,7 @@
                     android:layout_width="0dp"
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:text="사진으로 검색"
+                    android:text="사진 검색"
                     android:textColor="#FFFFFF"
                     android:textSize="20sp" />
                 <ImageView
@@ -68,7 +68,7 @@
                     <TextView
                         android:id="@+id/nameSearchText"
                         style="@style/HomeTileText"
-                        android:text="이름으로 검색" />
+                        android:text="이름 검색" />
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/lookSearchButton"
@@ -84,7 +84,7 @@
                         android:layout_weight="1" />
                     <TextView
                         style="@style/HomeTileText"
-                        android:text="모양과 색으로 찾기" />
+                        android:text="모양·색 검색" />
                 </LinearLayout>
             </LinearLayout>
             <LinearLayout
@@ -106,7 +106,7 @@
                     <TextView
                         android:id="@+id/alarmText"
                         style="@style/HomeTileText"
-                        android:text="알람 설정" />
+                        android:text="복용 알림" />
                 </LinearLayout>
                 <LinearLayout
                     android:id="@+id/pharmacyButton"

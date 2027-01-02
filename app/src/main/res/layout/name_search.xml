@@ -14,7 +14,7 @@
             android:id="@+id/imageView6"
             android:layout_width="84dp"
             android:layout_height="40dp"
-            android:contentDescription="앱 로고 이미지"
+            android:contentDescription="약팁 로고"
             android:src="@drawable/logo_small" />
     </LinearLayout>
     <TextView
@@ -22,7 +22,7 @@
         style="@style/Text.Title"
         android:layout_marginTop="14dp"
         android:paddingHorizontal="20dp"
-        android:text="알약 이름을 입력하세요"
+        android:text="약 이름 입력"
         android:textSize="24sp" />
     <SearchView
         android:id="@+id/search_bar"

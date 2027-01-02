@@ -32,7 +32,7 @@ class BarcodeFind {
                 .addOnFailureListener(e -> {
                     Log.e("BarcodeFind", "바코드 스캔 실패", e);
                     Toast.makeText(activity.getApplicationContext(),
-                            "바코드 스캔 준비 중, 인터넷 연결 확인 후 재시도 필요", Toast.LENGTH_LONG).show();
+                            "바코드 스캔 준비 중\n인터넷 연결 확인 후 다시 시도", Toast.LENGTH_LONG).show();
                 });
     }
 
@@ -66,8 +66,8 @@ class BarcodeFind {
                     return;
                 }
                 new AlertDialog.Builder(activity).setTitle(error ? "바코드 검색 실패" : "검색 결과 없음")
-                        .setMessage(error ? "이름으로 검색 필요" : "식약처 자료에서 찾지 못한 바코드")
-                        .setPositiveButton("이름으로 검색", (dialog, which) ->
+                        .setMessage(error ? "약 이름으로 검색 필요" : "식약처 자료에서 찾지 못한 바코드")
+                        .setPositiveButton("이름 검색", (dialog, which) ->
                                 activity.startActivity(new Intent(activity, name_search.class)))
                         .setNegativeButton("닫기", null).show();
             });

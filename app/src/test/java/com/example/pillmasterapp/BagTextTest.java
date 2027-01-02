@@ -9,6 +9,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 public class BagTextTest {
@@ -211,6 +212,17 @@ public class BagTextTest {
         }
         assertUse("0 ----", find(line("타이레놀정500mg 1정씩 3회", 0, 0), line("통증이 있을 때만 복용", 0, 25)));
         assertUse("0 ----", find(line("타이레놀정500mg", 0, 0), line("두통 시", 0, 25), line("1정씩 3회 7일분", 0, 50)));
+        for (String text : new String[]{"통증이 있으면 복용", "아프면 복용", "열이 나면 복용하세요", "필요하면 복용", "두통이 있는 경우 복용",
+                "통증이 있을 시에는 복용", "증상이 심하면 드세요", "통증이 있으시면 복용", "(아프면)", "통증이 있을 경우에는 1정"}) {
+            assertEquals(text, "0 ----", use("1회 1정 1일 3회 3일분 " + text));
+            BagText.Found below = find(line("타이레놀정500mg", 0, 0), line("1회 1정 1일 3회 3일분", 0, 25), line(text, 0, 50)).get(0);
+            assertUse("0 ----", Collections.singletonList(below));
+            assertEquals(text, 0, below.days);
+        }
+        for (String text : new String[]{"이상이 있으면 의사와 상의", "증상이 심하면 내원", "두드러기가 있으면 복용을 중단하세요", "위장장애가 있으면 복용 중지",
+                "임신 중인 경우 복용 전 상의", "졸음이 있는 경우 운전 주의", "간질환이 있는 경우 복용하지 마세요"}) {
+            assertUse("1 OOO-", find(line("타이레놀정500mg", 0, 0), line("1회 1정 1일 3회 3일분", 0, 25), line(text, 0, 50)));
+        }
         assertEquals("1 OOO-", use("1일 3회 매 식후 30분에 물과 함께 1정씩 복용하세요"));
     }
 

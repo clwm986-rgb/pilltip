@@ -11,7 +11,7 @@
             android:layout_width="0dp"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:text="같이 먹으면 안 되는 약" />
+            android:text="함께 복용하면 안 되는 약" />
     </LinearLayout>
     <include layout="@layout/state_view" />
     <ScrollView

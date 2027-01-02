@@ -41,6 +41,7 @@ class VisitList {
         long seq;
         String pillName, nickname, company;
         boolean noLogin; // 로그인 없이 만든 알람. 다른 식구의 약일 수 있음
+        boolean noLoginLog; // 로그인 없이 남긴 기록이 섞였는지
         boolean ended; // 끝나는 날이 지난 알람의 기록이 있는지
         boolean current; // 지금 등록된 약인지. 아니면 기록에만 남은 약
         final List<String> times = new ArrayList<>();
@@ -53,7 +54,7 @@ class VisitList {
         }
 
         String title() {
-            return !pillName.isEmpty() ? pillName : !nickname.isEmpty() ? nickname : "이름 없음";
+            return !pillName.isEmpty() ? pillName : !nickname.isEmpty() ? nickname : "제품명 없음";
         }
     }
 
@@ -97,6 +98,7 @@ class VisitList {
                 boolean old = dose.pillName.isEmpty() && dose.nickname.isEmpty();
                 Med med = find(meds, dose.itemSeq, dose.pillName, old ? dose.name : dose.nickname);
                 med.planned++;
+                med.noLoginLog |= loggedIn && dose.uid.isEmpty();
                 JSONObject alarm = PillAlarm.load(context, dose.id);
                 med.ended |= alarm != null && PillAlarm.ended(alarm);
                 if (dose.done) med.taken++;
@@ -147,7 +149,7 @@ class VisitList {
             if (days.charAt(i % 7) == '1') week.append(week.length() == 0 ? "" : "·").append("일월화수목금토".charAt(i % 7));
         }
         return String.format(Locale.US, "%02d:%02d ", hour, minute) + Stock.number(amount) + "개, "
-                + (days.equals("1111111") ? "매일" : week) + (end.isEmpty() ? "" : ", " + PillAlarm.dayText(end) + "까지") + (on ? "" : " (알람 꺼짐)");
+                + (days.equals("1111111") ? "매일" : week) + (end.isEmpty() ? "" : ", " + PillAlarm.dayText(end) + "까지") + (on ? "" : " (알림 꺼짐)");
     }
 
     static List<Row> rows(List<Med> meds, int recordedDays, boolean offline, Calendar now) {
@@ -157,6 +159,7 @@ class VisitList {
             if (med.company != null) lines.add(med.company);
             if (med.current && !med.pillName.isEmpty() && !med.nickname.isEmpty()) lines.add("별칭 " + med.nickname);
             if (med.noLogin) lines.add("로그인 없이 등록한 약");
+            else if (med.noLoginLog) lines.add("로그인 없이 남긴 기록 포함");
             if (med.current && med.times.isEmpty()) lines.add("복용 시간 미등록");
             lines.addAll(med.times);
             if (med.planned > 0) lines.add("최근 " + DAYS + "일 기록: " + med.planned + "회 중 " + med.taken + "회 복용");
@@ -172,15 +175,15 @@ class VisitList {
         rows.add(new Row(Kind.TITLE, "복용 약 목록", String.format(Locale.US, "%d년 %d월 %d일 작성", now.get(Calendar.YEAR),
                 now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH))));
         // 빠진 약이 있을 수 있다는 것을 먼저 알림
-        if (offline) rows.add(new Row(Kind.NOTE, "계정에 저장된 약 확인 실패, 빠진 약이 있을 수 있음", ""));
+        if (offline) rows.add(new Row(Kind.NOTE, "계정에 저장된 약 확인 실패\n누락된 약이 있을 수 있음", ""));
         rows.add(new Row(Kind.HEAD, "복용 중인 약 " + current.size() + "개", ""));
         rows.addAll(current);
         if (!past.isEmpty()) {
-            rows.add(new Row(Kind.HEAD, "최근 " + DAYS + "일 안에 복용했거나 끝난 다른 약 " + past.size() + "개", ""));
+            rows.add(new Row(Kind.HEAD, "최근 " + DAYS + "일 이내 복용했거나 종료된 다른 약 " + past.size() + "개", ""));
             rows.addAll(past);
         }
-        rows.add(new Row(Kind.NOTE, "본인이 약팁 앱에 직접 등록한 내용이며 처방 기록이 아님"
-                + (recordedDays == 0 ? "" : "\n복용 기록은 최근 " + DAYS + "일 중 기록이 있는 " + recordedDays + "일 기준"), ""));
+        rows.add(new Row(Kind.NOTE, "본인이 직접 등록한 내용, 처방 기록 아님"
+                + (recordedDays == 0 ? "" : "\n복용 기록: 최근 " + DAYS + "일 중 " + recordedDays + "일분"), ""));
         return rows;
     }
 }

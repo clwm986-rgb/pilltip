@@ -14,7 +14,7 @@
             android:id="@+id/imageView7"
             android:layout_width="84dp"
             android:layout_height="40dp"
-            android:contentDescription="앱 로고 이미지"
+            android:contentDescription="약팁 로고"
             android:src="@drawable/logo_small" />
     </LinearLayout>
     <FrameLayout
@@ -42,5 +42,5 @@
             android:layout_marginHorizontal="20dp"
             android:layout_marginBottom="20dp"
             android:onClick="search_button"
-            android:text="검색하기" />
+            android:text="검색" />
 </LinearLayout>

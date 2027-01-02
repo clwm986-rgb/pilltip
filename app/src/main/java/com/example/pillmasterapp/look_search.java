@@ -198,17 +198,17 @@ public class look_search extends AppCompatActivity {
     }
 
     private void waitForRead(String path) {
-        notice("사진 읽는 중", null);
+        notice("사진 분석 중", null);
         reading.pills.observe(this, pills -> {
             reading.pills = null;
-            if (pills == null) notice("사진 읽기 실패\n글자, 모양, 색 직접 입력 필요", () -> readPhoto(path));
+            if (pills == null) notice("사진 분석 실패, 직접 입력 필요", () -> readPhoto(path));
             else showRead(pills);
         });
     }
 
     private void showRead(List<PillReader.Result> pills) {
         if (pills.isEmpty()) {
-            notice("사진에서 알약 찾기 실패\n글자, 모양, 색 직접 입력 필요", null);
+            notice("알약을 찾지 못함, 직접 입력 필요", null);
             return;
         }
         PillReader.Result pill = pills.get(0); // 가장 큰 알약
@@ -226,10 +226,10 @@ public class look_search extends AppCompatActivity {
         if (!typed && sure) front.setText(pill.text);
         fill(shape, shapes);
         fill(color1, colors);
-        notice((pills.size() > 1 ? "알약 " + pills.size() + "개 중 가장 큰 알약의 추정값" : "사진에서 읽은 추정값")
-                + "\n실제 약과 비교 후 수정 필요\n"
-                + (typed || sure ? "글자가 안 맞으면 지운 뒤 검색"
-                : "글자는 읽기 어려움, 약에 적힌 글자 직접 입력 필요"), null);
+        notice((pills.size() > 1 ? "알약 " + pills.size() + "개 중 가장 큰 알약 분석 결과" : "사진 분석 결과")
+                + "\n실제 약과 비교 후 수정 필요"
+                + (typed || sure ? ""
+                : "\n글자를 확인하지 못함, 직접 입력 필요"), null);
     }
 
     /** 읽은 글자를 입력칸에 넣을 만한지 */
@@ -246,7 +246,7 @@ public class look_search extends AppCompatActivity {
     private void notice(String text, Runnable retry) {
         TextView notice = findViewById(R.id.look_notice);
         notice.setVisibility(View.VISIBLE);
-        notice.setText(text);
+        notice.setText(Ui.headline(text));
         View button = findViewById(R.id.look_retry);
         button.setVisibility(retry == null ? View.GONE : View.VISIBLE);
         button.setOnClickListener(v -> retry.run());
@@ -307,7 +307,7 @@ public class look_search extends AppCompatActivity {
                 : chosen(color1) + "," + chosen(color2);
 
         if ((frontText + backText + shapeText).isEmpty() && colorText.equals(",")) {
-            Toast.makeText(this, "글자, 모양, 색 중 하나 이상 필요", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "글자, 모양, 색 중 1개 이상 입력", Toast.LENGTH_SHORT).show();
             return;
         }
 

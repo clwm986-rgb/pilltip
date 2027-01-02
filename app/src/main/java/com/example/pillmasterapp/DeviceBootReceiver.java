@@ -23,7 +23,7 @@ public class DeviceBootReceiver extends BroadcastReceiver {
         if (restored) {
             Toast.makeText(
                     context,
-                    "알람이 설정되었습니다!",
+                    "복용 알림 재설정 완료",
                     Toast.LENGTH_SHORT
             ).show();
         }

@@ -148,7 +148,7 @@ public class add_pill_user extends AppCompatActivity {
         TextView company = findViewById(R.id.textView5);
         pill_name = getIntent().getStringExtra("pillName");
         if (pill_name != null) {
-            ((TextView) findViewById(R.id.add_title)).setText("알약 등록");
+            ((TextView) findViewById(R.id.add_title)).setText("약 등록");
             pill_comp = getIntent().getStringExtra("company");
             itemSeq = getIntent().getLongExtra("itemSeq", 0);
             pill_name_info.setText(pill_name);
@@ -236,7 +236,7 @@ public class add_pill_user extends AppCompatActivity {
             if (alarm == null || !PillAlarm.isMine(alarm)) continue;
             if (pill_name != null) {
                 if (!isSamePill(alarm)) continue;
-                names.add("기존 알람 수정 (" + PillAlarm.timeText(alarm) + ")" + phoneOnly(id));
+                names.add("등록된 알림 수정 (" + PillAlarm.timeText(alarm) + ")" + phoneOnly(id));
             } else {
                 String name = alarm.optString("nickname");
                 if (name.isEmpty()) name = alarm.optString("pillName");
@@ -252,10 +252,10 @@ public class add_pill_user extends AppCompatActivity {
 
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         if (pill_name != null) {
-            names.add("새 시간 추가");
-            builder.setTitle("이미 등록된 알약").setOnCancelListener(dialog -> finish());
+            names.add("시간 추가");
+            builder.setTitle("이미 등록된 약").setOnCancelListener(dialog -> finish());
         } else {
-            builder.setTitle("저장된 알람").setNegativeButton("새 알람", (dialog, which) -> asked = true)
+            builder.setTitle("등록된 알림").setNegativeButton("새 알림", (dialog, which) -> asked = true)
                     .setOnCancelListener(dialog -> asked = true);
         }
         builder.setItems(names.toArray(new String[0]), (dialog, which) -> {
@@ -291,7 +291,7 @@ public class add_pill_user extends AppCompatActivity {
     /** 로그인한 동안, 내 알약에는 나오지 않는 알람 표시 */
     private String phoneOnly(int id) {
         return FirebaseAuth.getInstance().getCurrentUser() != null && PillAlarm.isShared(this, id)
-                ? "\n이 휴대폰 알람" : "";
+                ? "\n이 휴대폰 전용 알림" : "";
     }
 
     /** 저장된 알람을 고칠 때만 표시. 동의 전이거나 서버 저장이 거절된 알람은 복용중인 알약에 없어 여기서만 지울 수 있음 */
@@ -310,7 +310,7 @@ public class add_pill_user extends AppCompatActivity {
             FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
             boolean shared = PillAlarm.isShared(this, alarmId);
             if (!PillAlarm.delete(this, alarmId)) {
-                Toast.makeText(getApplicationContext(), "알람 삭제 실패, 저장 공간 확인 필요", Toast.LENGTH_LONG).show();
+                Toast.makeText(getApplicationContext(), "알림 삭제 실패, 저장 공간 확인 필요", Toast.LENGTH_LONG).show();
                 return;
             }
             IntakeLog.today(this); // 안 먹은 오늘 것이 달력에 남지 않게
@@ -322,10 +322,10 @@ public class add_pill_user extends AppCompatActivity {
                         .addOnFailureListener(e -> {
                             // 서버에 없던 약일 수도 있어 알람은 되살리지 않음
                             Log.e(TAG, "내 알약 삭제 실패", e);
-                            Toast.makeText(app, "계정에서 삭제 실패, 복용중인 알약에서 다시 삭제", Toast.LENGTH_LONG).show();
+                            Toast.makeText(app, "계정에서 삭제 실패\n‘복용 중인 약’에서 다시 삭제", Toast.LENGTH_LONG).show();
                         });
             }
-            Toast.makeText(getApplicationContext(), "알람 삭제 완료", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getApplicationContext(), "알림 삭제 완료", Toast.LENGTH_SHORT).show();
             after_back(null);
         });
     }
@@ -335,7 +335,7 @@ public class add_pill_user extends AppCompatActivity {
         JSONObject alarm = PillAlarm.load(this, alarmId);
         boolean other = alarm != null && !PillAlarm.isMine(alarm);
         if (!delete_account.erasing && !other) return false;
-        Toast.makeText(this, other ? "로그인 계정이 바뀜, 알람을 다시 열기 필요" : "계정 삭제 중, 저장과 삭제 불가",
+        Toast.makeText(this, other ? "로그인 계정 변경됨, 알림 다시 열기 필요" : "계정 삭제 중에는 저장·삭제 불가",
                 Toast.LENGTH_SHORT).show();
         return true;
     }
@@ -380,7 +380,7 @@ public class add_pill_user extends AppCompatActivity {
 
     private void showEndDay(String day) {
         endDay = day;
-        ((Button) findViewById(R.id.end_day)).setText("끝나는 날 " + (day.isEmpty() ? "없음" : PillAlarm.dayText(day)));
+        ((Button) findViewById(R.id.end_day)).setText("종료일 " + (day.isEmpty() ? "없음" : PillAlarm.dayText(day)));
     }
 
     private void pickEndDay() {
@@ -389,7 +389,7 @@ public class add_pill_user extends AppCompatActivity {
                 showEndDay(String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, day)),
                 shown.get(Calendar.YEAR), shown.get(Calendar.MONTH), shown.get(Calendar.DAY_OF_MONTH));
         dialog.getDatePicker().setMinDate(today.getTimeInMillis());
-        dialog.setButton(DialogInterface.BUTTON_NEUTRAL, "끝나는 날 없음", (d, which) -> showEndDay(""));
+        dialog.setButton(DialogInterface.BUTTON_NEUTRAL, "종료일 없음", (d, which) -> showEndDay(""));
         dialog.show();
     }
 
@@ -438,29 +438,29 @@ public class add_pill_user extends AppCompatActivity {
 
         boolean on = alarmSwitch.isChecked();
         if (on && days.indexOf("1") < 0) {
-            Toast.makeText(this, "요일 선택 필요", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "알림 요일을 1개 이상 선택", Toast.LENGTH_SHORT).show();
             return;
         }
 
         if (nickname.isEmpty() && (pill_name == null || pill_name.isEmpty())) {
-            Toast.makeText(this, "별칭 입력 필요", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "약 별칭 입력 필요", Toast.LENGTH_SHORT).show();
             return;
         }
 
         Double amount = count(stockAmount, 1);
         if (count(stockLeft, -1) == null || amount == null || amount <= 0) {
-            Toast.makeText(this, "약 개수 확인 필요", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "입력한 약 개수 확인 필요", Toast.LENGTH_SHORT).show();
             return;
         }
 
         if (on && neverRings(calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE), days.toString())) {
-            Toast.makeText(this, "끝나는 날까지 울릴 알람 없음, 끝나는 날 확인 필요", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "종료일까지 알림 없음, 종료일 확인 필요", Toast.LENGTH_LONG).show();
             return;
         }
 
         if (on && PillAlarm.hasSame(this, alarmId, calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE),
                 days.toString(), itemSeq, pill_name == null ? "" : pill_name, nickname)) {
-            Toast.makeText(this, "같은 약의 같은 시간 알람이 이미 있음", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "같은 약의 같은 시간 알림이 이미 있음", Toast.LENGTH_LONG).show();
             return;
         }
 
@@ -468,8 +468,8 @@ public class add_pill_user extends AppCompatActivity {
         if (on && (appOff || AlarmReceiver.channelOff(this))) {
             String dayText = days.toString();
             new AlertDialog.Builder(this)
-                    .setTitle("알림 꺼짐")
-                    .setMessage("복용 시간이 되어도 알림 표시 불가\n휴대폰 설정에서 약팁 알림 허용 필요")
+                    .setTitle("알림이 꺼진 상태")
+                    .setMessage("복용 시간이 되어도 알림이 오지 않음\n휴대폰 설정에서 약팁 알림 허용 필요")
                     .setPositiveButton("설정 열기", (dialog, which) -> Ui.openNotificationSettings(this, appOff))
                     .setNegativeButton("그대로 저장", (dialog, which) -> saveAlarm(calendar, true, dayText))
                     .show();
@@ -484,7 +484,7 @@ public class add_pill_user extends AppCompatActivity {
         if (alarmId == 0) alarmId = (int) (System.currentTimeMillis() & 0x7fffffff);
         if (!PillAlarm.save(this, alarmId, on, calendar.get(Calendar.HOUR_OF_DAY),
                 calendar.get(Calendar.MINUTE), days, endDay, nickname, pill_name, itemSeq)) {
-            Toast.makeText(this, "알람 저장 실패, 저장 공간 확인 필요", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "알림 저장 실패, 저장 공간 확인 필요", Toast.LENGTH_LONG).show();
             return;
         }
         showDeleteButton(); // 서버 저장이 거절되면 이 화면에 남음
@@ -506,9 +506,9 @@ public class add_pill_user extends AppCompatActivity {
     }
 
     private void photoDialogRadio() {
-        final CharSequence[] PhotoModels = {"갤러리에서 가져오기", "카메라로 촬영 후 가져오기", "기본사진으로 하기"};
+        final CharSequence[] PhotoModels = {"갤러리에서 선택", "카메라로 촬영", "기본 사진 사용"};
         AlertDialog.Builder alt_bld = new AlertDialog.Builder(this);
-        alt_bld.setTitle("프로필사진 설정");
+        alt_bld.setTitle("약 사진 등록");
         alt_bld.setSingleChoiceItems(PhotoModels, -1, (dialog, item) -> {
             dialog.dismiss();
             if (item == 0) {
@@ -540,7 +540,7 @@ public class add_pill_user extends AppCompatActivity {
         }
         Bitmap photo = uri == null ? null : loadPhoto(uri);
         if (photo == null) {
-            Toast.makeText(this, "사진 열기 실패", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "사진을 열 수 없음", Toast.LENGTH_SHORT).show();
             return;
         }
         img = photo;
@@ -552,7 +552,7 @@ public class add_pill_user extends AppCompatActivity {
     private void takePictureFromCameraIntent() {
         if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, 2);
-            Toast.makeText(this, "카메라 권한 필요", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "카메라 권한 허용 필요", Toast.LENGTH_SHORT).show();
             return;
         }
         Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
@@ -592,13 +592,13 @@ public class add_pill_user extends AppCompatActivity {
             savePhoto();
         } catch (IOException e) {
             Log.e(TAG, "사진 저장 실패", e);
-            Toast.makeText(this, "사진 저장 실패", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "사진 저장 실패, 다시 시도 필요", Toast.LENGTH_SHORT).show();
         }
 
         // 로그인 없이 만든 알람은 계정에 올리지 않고 이 휴대폰에만 저장
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null || PillAlarm.isShared(this, alarmId)) {
-            Toast.makeText(this, alarmSwitch.isChecked() ? "알람 저장 완료" : "알람 꺼짐",
+            Toast.makeText(this, alarmSwitch.isChecked() ? "알림 저장 완료" : "저장 완료, 알림은 꺼진 상태",
                     Toast.LENGTH_SHORT).show();
             if (user == null) after_back(null);
             else openAfterLogin();
@@ -622,19 +622,19 @@ public class add_pill_user extends AppCompatActivity {
         // 같은 알람을 다시 저장해도 내 알약이 두 개가 되지 않게 알람 번호로 저장
         // 인터넷이 없으면 Firestore가 답하지 않음. 저장은 연결된 뒤 자동으로 이어짐
         Handler handler = new Handler(Looper.getMainLooper());
-        handler.postDelayed(() -> done.setValue("휴대폰에 저장 완료, 인터넷 연결 후 내 알약에 표시"), 7000);
+        handler.postDelayed(() -> done.setValue("휴대폰에 저장 완료\n인터넷 연결 후 ‘복용 중인 약’에 표시"), 7000);
 
         FirebaseFirestore.getInstance().collection("Users").document(user.getUid())
                 .collection("Pills").document(String.valueOf(alarmId))
                 .set(pillData, SetOptions.merge())
                 .addOnSuccessListener(saved -> {
                     handler.removeCallbacksAndMessages(null);
-                    done.setValue("알약 저장 성공!");
+                    done.setValue("약 저장 완료");
                 })
                 .addOnFailureListener(e -> {
                     handler.removeCallbacksAndMessages(null);
                     Log.e(TAG, "내 알약 저장 실패", e);
-                    Toast.makeText(app, "내 알약 저장 실패, 알람은 휴대폰에 저장됨", Toast.LENGTH_LONG).show();
+                    Toast.makeText(app, "‘복용 중인 약’에 저장 실패\n알림은 휴대폰에 저장 완료", Toast.LENGTH_LONG).show();
                 });
     }
 

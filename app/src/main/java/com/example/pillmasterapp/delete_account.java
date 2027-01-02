@@ -58,12 +58,12 @@ public class delete_account extends SocialLogin {
         boolean kakao = my_info.isKakao(user);
         findViewById(R.id.deleteKakao).setVisibility(kakao ? View.VISIBLE : View.GONE);
         ((TextView) findViewById(R.id.deleteNotice)).setText(
-                "본인 확인을 위해 " + (kakao ? "카카오" : "구글") + " 로그인 한 번 더 필요");
+                "본인 확인을 위해 " + (kakao ? "카카오" : "구글") + " 로그인 1회 필요");
     }
 
     public void delete_click(View v) {
         Ui.confirm(this, "계정 삭제", my_info.accountName(user),
-                "이 계정의 알약, 알람, 사진, 복용 기록 삭제\n삭제 후 복구 불가", () -> {
+                "이 계정의 약, 알림, 사진, 복용 기록 삭제\n삭제 후에는 복구할 수 없음", () -> {
                     if (my_info.isKakao(user)) kakao();
                     else google();
                 });
@@ -195,7 +195,7 @@ public class delete_account extends SocialLogin {
 
     @Override
     String failTitle() {
-        return "계정 삭제 실패";
+        return partly ? "계정 정보 일부만 삭제됨" : "계정 삭제 실패";
     }
 
     @Override
@@ -204,9 +204,9 @@ public class delete_account extends SocialLogin {
                 && "ERROR_USER_MISMATCH".equals(((FirebaseAuthException) e).getErrorCode());
         boolean offline = e instanceof TimeoutException || e instanceof FirebaseFirestoreException
                 && ((FirebaseFirestoreException) e).getCode() == FirebaseFirestoreException.Code.UNAVAILABLE;
-        return (partly ? "일부만 삭제됨, " : "") + (other ? "지금 로그인된 계정으로 확인 필요"
-                : offline ? "인터넷 연결 확인 후 재시도 필요"
-                : e instanceof NoSpace ? "휴대폰 저장 공간 확인 후 재시도 필요" : super.errorText(e));
+        return (other ? "현재 로그인한 계정으로 본인 확인 필요"
+                : offline ? "인터넷 연결 확인 후 다시 시도"
+                : e instanceof NoSpace ? "휴대폰 저장 공간 확인 후 다시 시도" : super.errorText(e));
     }
 
     public void after_back(View v) {

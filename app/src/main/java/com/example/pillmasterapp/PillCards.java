@@ -12,7 +12,7 @@ class PillCards {
     /** 자료에 부작용 대신 들어 있는 안내 글 */
     static final String LEFT_OUT = "나머지 내용은 앱에 담지 않았";
     static final String LEFT_OUT_NOTICE =
-            "이상반응, 일반적 주의 등 나머지 내용은 앱에 없음\n약 설명서 또는 의사, 약사에게 확인 필요";
+            "앱에 없는 내용: 이상반응, 일반적 주의 등\n약 설명서 또는 의사·약사 확인 필요";
 
     // "1. 제목", "1.1. 제목". "2.5 mg"처럼 점 뒤가 숫자인 줄은 제목이 아님
     private static final Pattern HEAD = Pattern.compile("(\\d+)\\.(\\d+\\.)*\\s*(?!\\d)\\S.*");
@@ -46,7 +46,7 @@ class PillCards {
 
         List<Card> body = new ArrayList<>();
         if (pill.caution != null) body.addAll(split(pill.caution, "주의"));
-        if (pill.interaction != null) body.addAll(split(pill.interaction, "같이 먹으면 안 되는 약과 음식"));
+        if (pill.interaction != null) body.addAll(split(pill.interaction, "함께 먹으면 안 되는 약과 음식"));
         boolean numbered = false;
         for (Card card : body) numbered |= number(card) > 0;
         if (numbered) {

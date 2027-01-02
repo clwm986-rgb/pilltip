@@ -44,6 +44,7 @@ class AssetDb {
 
     /** 자료를 받은 날 */
     static String made(SQLiteDatabase db) {
-        return DatabaseUtils.stringForQuery(db, "SELECT made FROM info", null);
+        return DatabaseUtils.stringForQuery(db, "SELECT made FROM info", null)
+                .replaceFirst("(\\d+)-0?(\\d+)-0?(\\d+)", "$1년 $2월 $3일");
     }
 }

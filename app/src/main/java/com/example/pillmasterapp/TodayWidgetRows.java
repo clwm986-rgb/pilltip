@@ -45,7 +45,7 @@ public class TodayWidgetRows extends RemoteViewsService {
                 row.setTextViewText(R.id.rowName, dose.name);
                 row.setTextColor(R.id.rowName, getColor(dose.done ? R.color.text_sub : R.color.text));
                 row.setImageViewResource(R.id.rowCheck, dose.done ? R.drawable.dose_on : R.drawable.dose_off);
-                row.setContentDescription(R.id.rowCheck, dose.done ? "복용함" : "복용 전");
+                row.setContentDescription(R.id.rowCheck, dose.done ? "복용 완료" : "복용 전");
                 row.setOnClickFillInIntent(R.id.widgetRow, new Intent().putExtra(TodayWidget.DATE, date)
                         .putExtra(TodayWidget.ID, dose.id).putExtra(TodayWidget.TIME, dose.time)
                         .putExtra(TodayWidget.DONE, !dose.done));

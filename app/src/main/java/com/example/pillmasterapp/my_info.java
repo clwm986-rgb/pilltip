@@ -69,9 +69,9 @@ public class my_info extends AppCompatActivity {
 
         row(R.id.recordRows, "복용 달력", () -> open(intake_calendar.class));
         row(R.id.recordRows, "진료용 약 목록", () -> open(visit_list.class));
-        pillCount = row(R.id.recordRows, "복용중인 알약", () -> open(show_pill.class));
-        alarmState = row(R.id.noticeRows, "복용 알람", () -> Ui.openNotificationSettings(this, appOff()));
-        stockState = row(R.id.noticeRows, "약 떨어짐 알림", () -> {
+        pillCount = row(R.id.recordRows, "복용 중인 약", () -> open(show_pill.class));
+        alarmState = row(R.id.noticeRows, "복용 알림", () -> Ui.openNotificationSettings(this, appOff()));
+        stockState = row(R.id.noticeRows, "약 소진 알림", () -> {
             if (alarmOff()) {
                 Ui.openNotificationSettings(this, appOff());
                 return;
@@ -148,7 +148,7 @@ public class my_info extends AppCompatActivity {
         forgetGoogle(getApplicationContext());
         // 이 계정의 알람은 저장만 해 두고, 다시 로그인하면 예약
         PillAlarm.scheduleAll(this);
-        Toast.makeText(getApplicationContext(), "로그아웃 완료, 이 계정의 알람은 다시 로그인할 때까지 꺼짐",
+        Toast.makeText(getApplicationContext(), "로그아웃 완료\n이 계정의 알림은 재로그인 전까지 꺼짐",
                 Toast.LENGTH_LONG).show();
         startActivity(new Intent(this, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK));

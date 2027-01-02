@@ -7,7 +7,7 @@
     android:padding="18dp">
     <TextView
         style="@style/Text.Sub"
-        android:text="품목명" />
+        android:text="제품명" />
     <TextView
         android:id="@+id/detail_pill_name"
         style="@style/Text"
@@ -43,7 +43,7 @@
         android:background="@color/line" />
     <TextView
         style="@style/Text.Sub"
-        android:text="용법용량" />
+        android:text="용법·용량" />
     <TextView
         android:id="@+id/volumn"
         style="@style/Text"

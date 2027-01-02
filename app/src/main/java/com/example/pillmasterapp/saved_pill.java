@@ -42,8 +42,8 @@ public class saved_pill extends AppCompatActivity {
         tabHost1.setup();
 
         Ui.addTab(tabHost1, "기본 정보", R.id.saved_content1);
-        Ui.addTab(tabHost1, "효능 효과", R.id.saved_content2);
-        Ui.addTab(tabHost1, "주의 사항", R.id.saved_content3);
+        Ui.addTab(tabHost1, "효능·효과", R.id.saved_content2);
+        Ui.addTab(tabHost1, "주의사항", R.id.saved_content3);
         tab2 = findViewById(R.id.saved_tab2);
         tab3 = findViewById(R.id.saved_tab3);
 
@@ -58,7 +58,7 @@ public class saved_pill extends AppCompatActivity {
         String pillName = getIntent().getStringExtra("pillName");
 
         if (pillName == null || pillName.isEmpty()) {
-            Ui.showPill(this, "알약 이름 없음", null, tab2, tab3);
+            Ui.showPill(this, "제품명 없음", null, tab2, tab3);
             return;
         }
 
@@ -104,14 +104,14 @@ public class saved_pill extends AppCompatActivity {
         String pillId = getIntent().getStringExtra("pillId");
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (pillId == null || user == null) {
-            Toast.makeText(this, "로그인 필요", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "로그인 후 이용 가능", Toast.LENGTH_SHORT).show();
             return;
         }
         // 답을 기다리다 앱이 꺼져도 알람이 남지 않게 먼저 끄고, 거절되면 되돌림
         int alarmId = PillAlarm.id(pillId);
         String savedAlarm = PillAlarm.prefs(this).getString(String.valueOf(alarmId), null);
         if (!PillAlarm.turnOff(this, alarmId)) {
-            Toast.makeText(this, "알약 삭제 실패, 저장 공간 확인 필요", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "약 삭제 실패, 저장 공간 확인 필요", Toast.LENGTH_LONG).show();
             return;
         }
 
@@ -121,21 +121,21 @@ public class saved_pill extends AppCompatActivity {
         Deleting state = deleting;
         state.running.setValue(true);
         Handler handler = new Handler(Looper.getMainLooper());
-        handler.postDelayed(() -> finishDelete(app, state, alarmId, "휴대폰에서 삭제 완료, 인터넷 연결 후 계정에서도 삭제"), 7000);
+        handler.postDelayed(() -> finishDelete(app, state, alarmId, "휴대폰에서 삭제 완료\n인터넷 연결 후 계정에서도 삭제"), 7000);
 
         FirebaseFirestore.getInstance().collection("Users").document(user.getUid())
                 .collection("Pills").document(pillId)
                 .delete()
                 .addOnSuccessListener(done -> {
                     handler.removeCallbacksAndMessages(null);
-                    finishDelete(app, state, alarmId, "알약 삭제 완료");
+                    finishDelete(app, state, alarmId, "약 삭제 완료");
                 })
                 .addOnFailureListener(e -> {
                     handler.removeCallbacksAndMessages(null);
                     Log.e("saved_pill", "알약 삭제 실패", e);
                     state.running.setValue(false);
                     PillAlarm.restore(app, alarmId, savedAlarm);
-                    Toast.makeText(app, "알약 삭제 실패", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(app, "약 삭제 실패, 다시 시도 필요", Toast.LENGTH_SHORT).show();
                 });
     }
 

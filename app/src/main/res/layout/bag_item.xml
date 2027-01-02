@@ -122,7 +122,7 @@
                 android:layout_width="0dp"
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
-                android:text="비우면 계속 알람" />
+                android:text="미입력 시 계속 알림" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

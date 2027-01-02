@@ -81,7 +81,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:onClick="back_button"
-            android:text="뒤로가기" />
+            android:text="뒤로" />
         <Button
             android:id="@+id/saved_deleteButton"
             style="@style/AppButton.Danger"
@@ -90,6 +90,6 @@
             android:layout_weight="1"
             android:layout_marginStart="10dp"
             android:onClick="delete_button"
-            android:text="삭제하기" />
+            android:text="삭제" />
     </LinearLayout>
 </LinearLayout>

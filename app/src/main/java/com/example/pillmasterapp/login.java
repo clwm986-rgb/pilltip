@@ -106,7 +106,7 @@ public class login extends SocialLogin {
                 return;
             }
             PillAlarm.scheduleAll(app); // 이 계정의 알람 다시 켜기
-            Toast.makeText(app, "로그인 성공!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(app, "로그인 완료", Toast.LENGTH_SHORT).show();
         });
     }
 

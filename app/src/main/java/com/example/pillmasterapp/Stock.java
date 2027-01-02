@@ -47,16 +47,16 @@ class Stock {
         return lastDay != ENOUGH && (left <= 0 || lastDay <= SOON_DAYS);
     }
 
-    /** 예: "3개 남음, 1월 4일까지" */
+    /** 예: "3개 남음 · 1월 4일까지" */
     String text(Calendar today) {
         if (left <= 0) return "남은 약 없음";
         String count = number(left) + "개 남음";
         if (!soon()) return count;
-        if (lastDay < 0) return count + ", 곧 부족";
-        if (lastDay == 0) return count + ", 오늘까지";
+        if (lastDay < 0) return count + " · 곧 부족";
+        if (lastDay == 0) return count + " · 오늘까지";
         Calendar day = (Calendar) today.clone();
         day.add(Calendar.DATE, lastDay);
-        return count + ", " + (day.get(Calendar.MONTH) + 1) + "월 " + day.get(Calendar.DAY_OF_MONTH) + "일까지";
+        return count + " · " + (day.get(Calendar.MONTH) + 1) + "월 " + day.get(Calendar.DAY_OF_MONTH) + "일까지";
     }
 
     static String number(double value) {

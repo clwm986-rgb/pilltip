@@ -26,9 +26,9 @@ public class AlarmReceiver extends BroadcastReceiver {
     /** 이미 있으면 사용자가 바꾼 설정을 그대로 둠 */
     @RequiresApi(26)
     private static void createChannel(Context context) {
-        NotificationChannel channel = new NotificationChannel(CHANNEL, "매일 알람 채널",
+        NotificationChannel channel = new NotificationChannel(CHANNEL, "복용 알림",
                 NotificationManager.IMPORTANCE_HIGH);
-        channel.setDescription("매일 정해진 시간에 알람합니다.");
+        channel.setDescription("설정한 시간에 복용 안내");
         context.getSystemService(NotificationManager.class).createNotificationChannel(channel);
     }
 
@@ -56,6 +56,8 @@ public class AlarmReceiver extends BroadcastReceiver {
         String nickname = alarm.optString("nickname");
         if (nickname.isEmpty()) nickname = alarm.optString("pillName");
 
+        String time = nickname.isEmpty() ? "복용 시간" : "복용 시간 · " + nickname;
+
         NotificationManager notificationManager =
                 (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
 
@@ -79,16 +81,16 @@ public class AlarmReceiver extends BroadcastReceiver {
                 .setAutoCancel(true)
                 .setDefaults(NotificationCompat.DEFAULT_ALL)
                 .setWhen(System.currentTimeMillis())
-                .setTicker("알림")
-                .setContentTitle("[약팁]")
-                .setContentText((nickname + " 복용 시간").trim())
+                .setTicker("복용 알림")
+                .setContentTitle(time)
+                .setContentText("복용 후 앱에서 체크")
                 .setContentInfo("INFO")
                 .setContentIntent(pendingI);
 
         Stock stock = Stock.of(context, id);
         if (stock != null && stock.soon() && Stock.notice(context)) {
             // 접히거나 묶인 알림에서도 보이게 제목에 적음
-            builder.setContentTitle("[약팁] " + stock.text(Calendar.getInstance()));
+            builder.setContentTitle(stock.text(Calendar.getInstance())).setContentText(time);
         }
 
         if (notificationManager != null) {
@@ -102,13 +104,13 @@ public class AlarmReceiver extends BroadcastReceiver {
         Date currentDateTime = nextNotifyTime.getTime();
 
         String date_text = new SimpleDateFormat(
-                "yyyy년 MM월 dd일 EE요일 a hh시 mm분 ",
+                "M월 d일 EEEE a h:mm",
                 Locale.getDefault()
         ).format(currentDateTime);
 
         Toast.makeText(
                 context.getApplicationContext(),
-                "다음 알람은 " + date_text + "으로 설정되었습니다.",
+                "다음 알림: " + date_text,
                 Toast.LENGTH_SHORT
         ).show();
     }

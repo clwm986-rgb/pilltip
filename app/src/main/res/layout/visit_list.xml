@@ -40,6 +40,6 @@
             android:id="@+id/visitShare"
             style="@style/AppButton"
             android:onClick="share_click"
-            android:text="PDF로 공유" />
+            android:text="PDF 공유" />
     </LinearLayout>
 </LinearLayout>
