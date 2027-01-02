@@ -1,7 +1,9 @@
 package com.example.pillmasterapp;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -12,6 +14,15 @@ public class PharmacyTest {
 
     private static int at(int hour, int minute) {
         return hour * 60 + minute;
+    }
+
+    @Test
+    public void keepsExactLocationOverRoughOne() {
+        assertTrue(Pharmacy.better(10, 12, 5_000));
+        assertTrue(Pharmacy.better(1_000, 10, 0));
+        assertFalse(Pharmacy.better(10, 1_000, 5_000));  // 휴대폰 기지국으로 읽은 위치로 튀지 않음
+        assertTrue(Pharmacy.better(10, 1_000, 21_000));  // 정확한 위치가 더 오지 않으면 씀
+        assertFalse(Pharmacy.better(1_000, 10, -1));     // 더 예전 것
     }
 
     @Test

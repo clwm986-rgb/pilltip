@@ -116,6 +116,13 @@ class Pharmacy {
                 + String.format(Locale.US, "%02d:%02d", minute / 60 % 24, minute % 60);
     }
 
+    static final int NOW = 20_000; // 읽은 지 이보다 오래되면 지금 위치로 보지 않음
+
+    /** 새로 읽은 위치를 쓸지. 방법마다 정확도가 달라 바로 뒤에 온 덜 정확한 위치로 튀지 않게 함. gap은 몇 밀리초 뒤의 것인지 */
+    static boolean better(float oldError, float newError, long gap) {
+        return gap > NOW || gap >= 0 && newError <= oldError * 1.5f;
+    }
+
     static int meters(double lat1, double lon1, double lat2, double lon2) {
         double a = Math.pow(Math.sin(Math.toRadians(lat2 - lat1) / 2), 2)
                 + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
