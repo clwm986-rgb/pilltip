@@ -60,7 +60,7 @@ class IntakeLog {
         for (String key : PillAlarm.prefs(context).getAll().keySet()) {
             int id = Integer.parseInt(key);
             JSONObject alarm = PillAlarm.load(context, id);
-            if (alarm == null || !alarm.optBoolean("on") || !PillAlarm.isMine(alarm)) continue;
+            if (alarm == null || !alarm.optBoolean("on") || !PillAlarm.isMine(alarm) || PillAlarm.ended(alarm)) continue;
             if (alarm.optString("days").charAt(now.get(Calendar.DAY_OF_WEEK) - 1) != '1') continue;
             String time = time(alarm);
             if (find(mine, id, time) == null && isPast(alarm.optLong("saved"), now, time)) continue;

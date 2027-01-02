@@ -82,8 +82,13 @@
         <activity android:name=".show_detail_before_login" android:exported="false"/>
         <activity android:name=".show_detail" android:exported="false"/>
         <activity android:name=".intake_calendar" android:exported="false"/>
+        <activity android:name=".visit_list" android:exported="false"/>
+        <activity android:name=".bag_scan" android:exported="false"/>
         <activity android:name=".find_pharmacy" android:exported="false"/>
         <activity android:name=".pill_conflicts" android:exported="false"/>
+
+        <!-- 바코드 스캐너를 앱 설치할 때 미리 받음 -->
+        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui"/>
 
         <provider
             android:name="androidx.core.content.FileProvider"

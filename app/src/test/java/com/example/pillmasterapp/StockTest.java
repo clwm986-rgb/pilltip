@@ -17,7 +17,7 @@ public class StockTest {
     private static final Calendar NEW_YEAR = new GregorianCalendar(2027, Calendar.JANUARY, 1);
 
     private static Stock.Plan plan(String days, double amount, boolean dueToday) {
-        return new Stock.Plan(days, amount, dueToday);
+        return new Stock.Plan(days, amount, dueToday, Stock.NO_PLAN);
     }
 
     private static int last(double left, Stock.Plan... plans) {
@@ -131,5 +131,15 @@ public class StockTest {
                 Collections.singletonList(new IntakeLog.Dose(1, "08:00", "약", "", false))).get(0);
         assertFalse(merged.done);
         assertEquals(2, merged.used, 0);
+    }
+
+    @Test
+    public void doesNotWarnWhenEnoughUntilTheEnd() {
+        assertEquals(Stock.ENOUGH, last(6, new Stock.Plan("1111111", 2, true, 2)));   // 오늘, 내일, 모레 2개씩
+        assertEquals(1, last(5, new Stock.Plan("1111111", 2, true, 2)));              // 하나 모자람
+        assertEquals(Stock.ENOUGH, last(0, new Stock.Plan("1111111", 2, false, 0)));  // 마지막 날 다 먹음
+        assertEquals(Stock.ENOUGH, last(0, new Stock.Plan("1111111", 2, false, -3))); // 이미 끝남
+        assertEquals(3, last(5, new Stock.Plan("1111111", 1, false, 2), plan("1111111", 1, false)));
+        assertFalse(new Stock(0, Stock.ENOUGH).soon());
     }
 }

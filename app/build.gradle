@@ -72,6 +72,10 @@ dependencies {
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
     implementation 'com.kakao.sdk:v2-user:2.26.0'
 
+    // 약봉투 글자 읽기(모델까지 앱에 들어 있어 휴대폰 안에서만 읽음)와 약 상자 바코드
+    implementation 'com.google.mlkit:text-recognition-korean:16.0.1'
+    implementation 'com.google.android.gms:play-services-code-scanner:16.1.0'
+
     implementation 'com.github.bumptech.glide:glide:4.16.0'
     annotationProcessor 'com.github.bumptech.glide:compiler:4.16.0'
 

@@ -18,17 +18,20 @@ class Stock {
     /** 이만큼 남은 날부터 알림 */
     static final int SOON_DAYS = 3;
     static final int NO_PLAN = Integer.MAX_VALUE;
+    static final int ENOUGH = NO_PLAN - 1; // 모든 알람이 끝날 때까지 모자라지 않음
 
     /** 남은 약을 먹는 계획 하나 */
     static class Plan {
         final String days; // 일요일부터 토요일까지 0 또는 1
         final double amount;
         final boolean dueToday; // 오늘 먹을 것이 아직 남았는지
+        final int daysLeft; // 끝나는 날까지 남은 날. 지났으면 0보다 작고, 없으면 NO_PLAN
 
-        Plan(String days, double amount, boolean dueToday) {
+        Plan(String days, double amount, boolean dueToday, int daysLeft) {
             this.days = days;
             this.amount = amount;
             this.dueToday = dueToday;
+            this.daysLeft = daysLeft;
         }
     }
 
@@ -41,7 +44,7 @@ class Stock {
     }
 
     boolean soon() {
-        return left <= 0 || lastDay <= SOON_DAYS;
+        return lastDay != ENOUGH && (left <= 0 || lastDay <= SOON_DAYS);
     }
 
     /** 예: "3개 남음, 1월 4일까지" */
@@ -64,15 +67,16 @@ class Stock {
         return Math.round(value * 100) / 100.0;
     }
 
-    /** 먹는 날 가운데 모자라지 않는 마지막 날이 오늘부터 며칠 뒤인지. 첫날부터 모자라면 -1, 먹을 계획이 없으면 NO_PLAN */
+    /** 먹는 날 가운데 모자라지 않는 마지막 날이 오늘부터 며칠 뒤인지. 첫날부터 모자라면 -1, 먹을 계획이 없으면 NO_PLAN, 알람이 모두 끝날 때까지 남으면 ENOUGH */
     static int lastDay(double left, int weekday, List<Plan> plans) {
         int last = -1;
-        boolean any = false;
+        boolean any = false, allEnd = !plans.isEmpty();
+        for (Plan plan : plans) allEnd &= plan.daysLeft != NO_PLAN;
         // 1년 넘게 남으면 더 세지 않음
         for (int i = 0; i <= 366; i++) {
             double need = 0;
             for (Plan plan : plans) {
-                if (i == 0 ? plan.dueToday : plan.days.charAt((weekday + i) % 7) == '1') need += plan.amount;
+                if (i == 0 ? plan.dueToday : i <= plan.daysLeft && plan.days.charAt((weekday + i) % 7) == '1') need += plan.amount;
             }
             if (need == 0) continue;
             any = true;
@@ -80,7 +84,7 @@ class Stock {
             if (left < 0) return last;
             last = i;
         }
-        return any ? last : NO_PLAN;
+        return allEnd ? ENOUGH : any ? last : NO_PLAN;
     }
 
     /** 복용 알림에 곧 떨어진다는 줄을 붙일지 */
@@ -104,7 +108,8 @@ class Stock {
         for (int same : samePills(context, alarm)) {
             JSONObject plan = PillAlarm.load(context, same);
             if (plan.optBoolean("on")) {
-                plans.add(new Plan(plan.optString("days"), plan.optDouble("amount", 1), due.contains(same)));
+                plans.add(new Plan(plan.optString("days"), plan.optDouble("amount", 1), due.contains(same),
+                        PillAlarm.daysLeft(plan.optString("end"), now)));
             }
         }
         double left = alarm.optDouble("left");
@@ -118,7 +123,7 @@ class Stock {
         for (String key : PillAlarm.prefs(context).getAll().keySet()) {
             int id = Integer.parseInt(key);
             JSONObject alarm = PillAlarm.load(context, id);
-            if (alarm == null || !PillAlarm.isMine(alarm) || seen.contains(id)) continue;
+            if (alarm == null || !PillAlarm.isMine(alarm) || PillAlarm.ended(alarm) || seen.contains(id)) continue;
             seen.addAll(samePills(context, alarm));
             Stock stock = of(context, id);
             if (stock != null && stock.soon()) result.add(id);
@@ -137,7 +142,7 @@ class Stock {
                 // 같은 약에 시간을 추가했으면 적어 둔 개수를 같이 씀
                 for (int other : same) {
                     JSONObject from = PillAlarm.load(context, other);
-                    if (other == id || !from.has("left")) continue;
+                    if (other == id || !from.has("left") || PillAlarm.ended(from)) continue; // 다 먹고 끝난 약의 0개를 새 약에 쓰지 않음
                     PillAlarm.write(context, id, alarm.put("left", from.getDouble("left")).put("counted", from.optLong("counted")));
                     return;
                 }
@@ -157,6 +162,24 @@ class Stock {
         } catch (JSONException e) {
             throw new IllegalArgumentException(e);
         }
+    }
+
+    /** 같은 약을 더 받아 왔을 때 적어 둔 개수에 더함. 몇 개인지 몰라 got이 0이면 틀린 알림이 뜨지 않게 지움 */
+    static void refill(Context context, int id, double got) {
+        JSONObject alarm = PillAlarm.load(context, id);
+        if (!alarm.has("left")) return;
+        if (got == 0) set(context, id, -1.0, alarm.optDouble("amount", 1));
+        else add(context, alarm, got - Math.min(0, alarm.optDouble("left"))); // 모자란 채 0으로 보이던 것은 0부터
+    }
+
+    /** 새로 만들 알람이 이어받을 남은 개수가 있는지 */
+    static boolean counts(Context context, long itemSeq, String pillName) {
+        for (String key : PillAlarm.prefs(context).getAll().keySet()) {
+            JSONObject alarm = PillAlarm.load(context, Integer.parseInt(key));
+            if (alarm != null && alarm.has("left") && !PillAlarm.ended(alarm) && alarm.optString("uid").equals(PillAlarm.uid())
+                    && samePill(itemSeq, pillName, "", alarm.optLong("itemSeq"), alarm.optString("pillName"), alarm.optString("nickname"))) return true;
+        }
+        return false;
     }
 
     /** 먹었다고 표시하거나 풀 때 남은 개수를 맞춤 */
@@ -198,7 +221,8 @@ class Stock {
         double left = round(alarm.optDouble("left") + change);
         try {
             for (int id : samePills(context, alarm)) {
-                PillAlarm.write(context, id, PillAlarm.load(context, id).put("left", left));
+                JSONObject same = PillAlarm.load(context, id);
+                if (same.has("left")) PillAlarm.write(context, id, same.put("left", left)); // 끝난 뒤 새로 받은 약은 따로 셈
             }
         } catch (JSONException e) {
             throw new IllegalArgumentException(e);

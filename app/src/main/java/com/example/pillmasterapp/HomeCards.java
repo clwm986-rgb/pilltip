@@ -34,6 +34,9 @@ class HomeCards {
         if (activity.findViewById(R.id.todayCard) == null) return;
         open(activity, R.id.todayAdd, add_pill_user.class);
         open(activity, R.id.calendarButton, intake_calendar.class);
+        open(activity, R.id.visitButton, visit_list.class);
+        open(activity, R.id.bagButton, bag_scan.class);
+        activity.findViewById(R.id.barcodeButton).setOnClickListener(v -> BarcodeFind.start(activity));
         open(activity, R.id.pharmacyButton, find_pharmacy.class);
         open(activity, R.id.conflictBanner, pill_conflicts.class);
         showToday(activity);

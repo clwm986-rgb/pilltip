@@ -16,7 +16,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
 
 /** 복용 알람을 휴대폰에 저장하고 다음 시각에 예약한다. */
@@ -29,15 +31,15 @@ class PillAlarm {
         return context.getSharedPreferences("pill_alarms", Context.MODE_PRIVATE);
     }
 
-    /** days: 일요일부터 토요일까지 0 또는 1. 저장 공간이 없어 못 쓰면 false */
-    static boolean save(Context context, int id, boolean on, int hour, int minute, String days,
+    /** days: 일요일부터 토요일까지 0 또는 1. end: 마지막으로 울릴 날 "2027-01-09", 없으면 "". 저장 공간이 없어 못 쓰면 false */
+    static boolean save(Context context, int id, boolean on, int hour, int minute, String days, String end,
                      String nickname, String pillName, long itemSeq) {
         try {
             // 고쳐도 주인은 그대로. 로그인 없이 만든 알람은 로그아웃해도 울려야 함
             JSONObject old = load(context, id);
             String owner = old == null ? uid() : old.optString("uid", uid());
             JSONObject alarm = new JSONObject()
-                    .put("on", on).put("hour", hour).put("minute", minute).put("days", days)
+                    .put("on", on).put("hour", hour).put("minute", minute).put("days", days).put("end", end)
                     .put("nickname", nickname).put("pillName", pillName)
                     .put("itemSeq", itemSeq).put("uid", owner)
                     .put("rang", old == null ? 0 : old.optLong("rang")) // 고친 뒤에도 같은 시각에 또 울리지 않게
@@ -45,6 +47,9 @@ class PillAlarm {
             for (String stock : new String[]{"left", "amount", "counted"}) {
                 if (old != null && old.has(stock)) alarm.put(stock, old.get(stock));
             }
+            // 조금 늦어지는 알람이 그 사이 저장해도 빠지지 않게. 시각을 바꿨으면 새로 예약
+            if (old != null && old.optBoolean("on") && old.optInt("hour") == hour && old.optInt("minute") == minute
+                    && old.optString("days").equals(days)) alarm.put("next", old.optLong("next"));
             if (prefs(context).edit().putString(String.valueOf(id), alarm.toString()).commit()) return true;
             // 못 써도 앱 안에서는 바뀐 값으로 남으므로 되돌림
             if (old == null) prefs(context).edit().remove(String.valueOf(id)).apply();
@@ -56,7 +61,7 @@ class PillAlarm {
     }
 
     /** 로그인한 계정 번호. 로그인 전이면 "" */
-    private static String uid() {
+    static String uid() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         return user == null ? "" : user.getUid();
     }
@@ -126,23 +131,117 @@ class PillAlarm {
         }
     }
 
-    /** 예: "08:00 켜짐" */
+    /** 예: "08:00 켜짐", "08:00 켜짐, 1월 9일까지" */
     static String timeText(JSONObject alarm) {
-        return String.format(Locale.KOREA, "%02d:%02d %s", alarm.optInt("hour"),
-                alarm.optInt("minute"), alarm.optBoolean("on") ? "켜짐" : "꺼짐");
+        String end = alarm.optString("end");
+        return String.format(Locale.KOREA, "%02d:%02d %s", alarm.optInt("hour"), alarm.optInt("minute"),
+                !alarm.optBoolean("on") ? "꺼짐" : end.isEmpty() ? "켜짐"
+                        : ended(alarm) ? dayText(end) + " 종료" : "켜짐, " + dayText(end) + "까지");
+    }
+
+    /** 끝나는 날이 지난 알람인지. 예전에 저장한 알람에는 끝나는 날이 없음 */
+    static boolean ended(JSONObject alarm) {
+        return daysLeft(alarm.optString("end"), Calendar.getInstance()) < 0;
+    }
+
+    /** 오늘부터 끝나는 날까지 며칠 남았는지. 오늘 끝나면 0, 끝나는 날이 없으면 Stock.NO_PLAN */
+    static int daysLeft(String end, Calendar today) {
+        if (end.isEmpty()) return Stock.NO_PLAN;
+        Calendar last = day(end), now = day(IntakeLog.key(today));
+        return Math.round((last.getTimeInMillis() - now.getTimeInMillis()) / (24 * 60 * 60 * 1000f));
+    }
+
+    /** "2027-01-09"의 낮 12시 */
+    static Calendar day(String key) {
+        Calendar day = Calendar.getInstance();
+        day.clear();
+        day.set(Integer.parseInt(key.substring(0, 4)), Integer.parseInt(key.substring(5, 7)) - 1, Integer.parseInt(key.substring(8)), 12, 0);
+        return day;
+    }
+
+    /** 예: "1월 9일" */
+    static String dayText(String key) {
+        return Integer.parseInt(key.substring(5, 7)) + "월 " + Integer.parseInt(key.substring(8)) + "일";
+    }
+
+    /** 지금부터 이 시각에 days번 울리는 마지막 날. 오늘 시각이 지났으면 내일부터 셈 */
+    static String endDay(Calendar now, int hour, int minute, int days) {
+        Calendar day = nextTime(now, hour, minute, "1111111", 0);
+        day.add(Calendar.DATE, days - 1);
+        return IntakeLog.key(day);
     }
 
     /** 같은 약이 같은 시각, 겹치는 요일에 이미 켜져 있는지. id는 지금 고치는 알람 */
     static boolean hasSame(Context context, int id, int hour, int minute, String days,
                            long itemSeq, String pillName, String nickname) {
+        return !findSame(context, id, hour, minute, days, itemSeq, pillName, nickname).isEmpty();
+    }
+
+    /** 그 알람 번호들. 끝나는 날이 지난 알람은 보지 않음 */
+    static List<Integer> findSame(Context context, int id, int hour, int minute, String days,
+                               long itemSeq, String pillName, String nickname) {
+        List<Integer> same = new ArrayList<>();
         for (String key : prefs(context).getAll().keySet()) {
             int other = Integer.parseInt(key);
             JSONObject alarm = load(context, other);
-            if (other != id && alarm != null && isMine(alarm) && alarm.optBoolean("on")
+            if (other != id && alarm != null && isMine(alarm) && alarm.optBoolean("on") && !ended(alarm)
                     && alarm.optInt("hour") == hour && alarm.optInt("minute") == minute
                     && shareDay(days, alarm.optString("days"))
                     && Stock.samePill(itemSeq, pillName, nickname, alarm.optLong("itemSeq"),
-                    alarm.optString("pillName"), alarm.optString("nickname"))) return true;
+                    alarm.optString("pillName"), alarm.optString("nickname"))) same.add(other);
+        }
+        return same;
+    }
+
+    /** 같은 시각의 이 알람들에 days일분을 더한 마지막 날. days가 0이면 "". 늘릴 알람이 없으면 null */
+    static String laterEnd(Context context, List<Integer> ids, Calendar now, int days) {
+        char[] week = "0000000".toCharArray(); // 요일을 나눠 둔 알람들이면 합쳐서 셈
+        String end = "";
+        long rang = 0;
+        int hour = 0, minute = 0;
+        for (int id : ids) {
+            JSONObject alarm = load(context, id);
+            hour = alarm.optInt("hour");
+            minute = alarm.optInt("minute");
+            rang = Math.max(rang, alarm.optLong("rang"));
+            if (alarm.optString("end").compareTo(end) > 0) end = alarm.optString("end");
+            for (int i = 0; i < 7; i++) if (alarm.optString("days").charAt(i) == '1') week[i] = '1';
+        }
+        return end.isEmpty() ? null : days == 0 ? "" : laterEnd(now, hour, minute, new String(week), rang, end, days);
+    }
+
+    /** 먼저 받은 약이 남았으면 end 다음 날부터, 마지막 알람까지 울렸으면 다음 시각부터 days번 */
+    static String laterEnd(Calendar now, int hour, int minute, String week, long rang, String end, int days) {
+        Calendar day = nextTime(now, hour, minute, week, rang);
+        if (IntakeLog.key(day).compareTo(end) <= 0) {
+            day = day(end);
+            day.add(Calendar.DATE, 1);
+        }
+        while (true) {
+            if (week.charAt(day.get(Calendar.DAY_OF_WEEK) - 1) == '1' && --days == 0) return IntakeLog.key(day);
+            day.add(Calendar.DATE, 1);
+        }
+    }
+
+    /** 끝나는 날만 바꿈. 저장 공간이 없어 못 쓰면 그대로 두고 false */
+    static boolean setEnd(Context context, int id, String end) {
+        String saved = prefs(context).getString(String.valueOf(id), null);
+        try {
+            String changed = load(context, id).put("end", end).toString();
+            boolean ok = prefs(context).edit().putString(String.valueOf(id), changed).commit();
+            if (ok) schedule(context, id);
+            else restore(context, id, saved);
+            return ok;
+        } catch (JSONException e) {
+            throw new IllegalArgumentException(e);
+        }
+    }
+
+    static boolean hasPill(Context context, long itemSeq, String pillName) {
+        for (String key : prefs(context).getAll().keySet()) {
+            JSONObject alarm = load(context, Integer.parseInt(key));
+            if (alarm != null && isMine(alarm) && alarm.optBoolean("on") && !ended(alarm) && Stock.samePill(itemSeq, pillName, "",
+                    alarm.optLong("itemSeq"), alarm.optString("pillName"), alarm.optString("nickname"))) return true;
         }
         return false;
     }
@@ -223,14 +322,17 @@ class PillAlarm {
 
     private static Calendar reserve(Context context, int id) {
         JSONObject alarm = load(context, id);
-        Calendar next = alarm == null || !alarm.optBoolean("on") || !isMine(alarm) ? null
-                : nextTime(Calendar.getInstance(), alarm.optInt("hour"), alarm.optInt("minute"),
+        boolean on = alarm != null && alarm.optBoolean("on") && isMine(alarm);
+        Calendar next = !on ? null : nextTime(Calendar.getInstance(), alarm.optInt("hour"), alarm.optInt("minute"),
                 alarm.optString("days"), alarm.optLong("rang"));
 
         if (next != null) {
             long due = alarm.optLong("next"), now = System.currentTimeMillis();
+            // 마지막 날 것이 조금 늦어도 빠지지 않게 늦은 것을 먼저 보고 끝나는 날과 비교
             if (isLate(due, alarm.optLong("rang"), now)) next.setTimeInMillis(due); // 지난 시각이면 바로 울림
-            put(context, String.valueOf(id), alarm, "next", next.getTimeInMillis());
+            String end = alarm.optString("end");
+            if (!end.isEmpty() && IntakeLog.key(next).compareTo(end) > 0) next = null;
+            else put(context, String.valueOf(id), alarm, "next", next.getTimeInMillis());
         }
 
         Intent intent = new Intent(context, AlarmReceiver.class).putExtra(EXTRA_ID, id);
@@ -240,7 +342,8 @@ class PillAlarm {
         AlarmManager manager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (next == null) {
             manager.cancel(pending);
-            NotificationManagerCompat.from(context).cancel(id); // 이미 뜬 알림
+            // 마지막 알람이 울린 직후에도 여기로 오므로 그 알림은 둠
+            if (!on) NotificationManagerCompat.from(context).cancel(id); // 이미 뜬 알림
             return null;
         }
 

@@ -1,6 +1,7 @@
 자료 출처
 
 알약 정보와 사진: 식품의약품안전처, 공공데이터포털
+약 상자 바코드: 식품의약품안전처, 공공데이터포털
 병용금기: 식품의약품안전처, 공공데이터포털
 약국 정보: 국립중앙의료원, 공공데이터포털
 사진 인식 학습 자료: AI Hub 경구약제 이미지 데이터, NIH 알약 사진, MEDISEG (CC BY 4.0)
@@ -12,6 +13,10 @@ Pill images by pill.gallery (https://pill.gallery), CC BY 4.0 (https://creativec
 AndroidX, Material Components, Firebase Android SDK, Kakao SDK, Volley, Retrofit, Gson, Kotlin
 Apache License 2.0
 https://www.apache.org/licenses/LICENSE-2.0
+
+ML Kit, Google Play services
+Android Software Development Kit License, ML Kit Terms of Service
+https://developers.google.com/ml-kit/terms
 
 Glide
 BSD, MIT, Apache License 2.0

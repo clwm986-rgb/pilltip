@@ -83,17 +83,25 @@ class Ui {
         return File.createTempFile("JPEG_", ".jpg", dir);
     }
 
+    /** 공유할 PDF 파일. 찍은 사진과 같은 때에 지움 */
+    static File newPdfFile(Context context, String name) {
+        cleanCaptures(context, HOUR);
+        File dir = captures(context);
+        dir.mkdirs();
+        return new File(dir, name);
+    }
+
     /** 다른 앱이 볼 수 없는 앱 안쪽 폴더. file_paths.xml과 같아야 함 */
     private static File captures(Context context) {
         return new File(context.getCacheDir(), "captures");
     }
 
-    /** 찍고 난 원본이 쌓이지 않게 age밀리초 넘게 지난 것은 지움 */
+    /** 찍고 난 원본과 공유한 PDF가 쌓이지 않게 age밀리초 넘게 지난 것은 지움 */
     static void cleanCaptures(Context context, long age) {
         long limit = System.currentTimeMillis() - age;
         // 두 번째는 예전 버전이 저장하던 곳
         for (File dir : new File[]{captures(context), context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)}) {
-            File[] old = dir == null ? null : dir.listFiles((d, name) -> name.startsWith("JPEG_"));
+            File[] old = dir == null ? null : dir.listFiles((d, name) -> name.startsWith("JPEG_") || name.endsWith(".pdf"));
             if (old == null) continue;
             for (File file : old) if (file.lastModified() <= limit) file.delete();
         }

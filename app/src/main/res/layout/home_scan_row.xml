@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:baselineAligned="false">
+    <LinearLayout
+        android:id="@+id/bagButton"
+        style="@style/HomeTile">
+        <ImageView
+            style="@style/HomeTileIcon"
+            android:src="@drawable/ic_bag" />
+        <Space
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+        <TextView
+            style="@style/HomeTileText"
+            android:text="약봉투로 등록" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/barcodeButton"
+        style="@style/HomeTile"
+        android:layout_marginStart="12dp">
+        <ImageView
+            style="@style/HomeTileIcon"
+            android:src="@drawable/ic_barcode" />
+        <Space
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+        <TextView
+            style="@style/HomeTileText"
+            android:text="바코드로 찾기" />
+    </LinearLayout>
+</LinearLayout>

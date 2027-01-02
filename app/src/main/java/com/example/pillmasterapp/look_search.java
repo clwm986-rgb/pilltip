@@ -44,7 +44,7 @@ public class look_search extends AppCompatActivity {
             "연두", "초록", "빨강", "회색", "보라", "청록", "자주", "검정", "남색", "투명"};
 
     // shortcut: 두 글자 이상이고 이 값을 넘어도 네 번에 한 번쯤 틀림, 모델을 바꾸면 다시 재기
-    private static final float MIN_CONFIDENCE = 0.93f;
+    private static final float MIN_CONFIDENCE = 0.936f;
 
     private EditText front, back;
     private Spinner shape, color1, color2;

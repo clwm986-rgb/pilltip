@@ -216,6 +216,11 @@
                         android:contentDescription="일요일"
                         android:text="일" />
                 </LinearLayout>
+                <Button
+                    android:id="@+id/end_day"
+                    style="@style/AppButton.Secondary"
+                    android:layout_marginTop="12dp"
+                    android:text="끝나는 날 없음" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

@@ -16,11 +16,13 @@ import org.json.JSONObject;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 
 /**
  * 복용중인 약끼리 식약처 병용금기 자료(assets/dur.db)에 있는지 찾는다.
@@ -55,26 +57,37 @@ class PillConflict {
 
     /** 이 휴대폰의 알람과 계정에 저장된 약을 모아 비교 */
     static void check(Activity activity, Callback callback) {
+        pills(activity, (pills, offline) -> compare(activity, pills, offline, callback));
+    }
+
+    /** 이 휴대폰의 알람과 계정에 저장된 약. 끝나는 날이 지난 약은 뺌. 계정의 약을 다 읽지 못했으면 두 번째 값이 true */
+    static void pills(Activity activity, BiConsumer<List<Object[]>, Boolean> done) {
         List<Object[]> pills = new ArrayList<>(); // {번호, 약 이름, 별칭, 알람과 계정에서 같은 저장 번호}
+        Set<String> ended = new HashSet<>();
         for (String key : PillAlarm.prefs(activity).getAll().keySet()) {
             JSONObject alarm = PillAlarm.load(activity, Integer.parseInt(key));
             if (alarm == null || !PillAlarm.isMine(alarm)) continue;
+            if (PillAlarm.ended(alarm)) {
+                ended.add(key);
+                continue;
+            }
             pills.add(new Object[]{alarm.optLong("itemSeq"), alarm.optString("pillName"), alarm.optString("nickname"), key});
         }
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
-            compare(activity, pills, false, callback);
+            done.accept(pills, false);
             return;
         }
         FirebaseFirestore.getInstance().collection("Users").document(user.getUid()).collection("Pills").get()
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
                         for (DocumentSnapshot doc : task.getResult()) {
+                            if (ended.contains(doc.getId())) continue;
                             Long seq = doc.getLong("item_seq");
                             pills.add(new Object[]{seq == null ? 0L : seq, text(doc, "pill_name"), text(doc, "nickname"), doc.getId()});
                         }
                     }
-                    compare(activity, pills, !task.isSuccessful() || task.getResult().getMetadata().isFromCache(), callback);
+                    done.accept(pills, !task.isSuccessful() || task.getResult().getMetadata().isFromCache());
                 });
     }
 

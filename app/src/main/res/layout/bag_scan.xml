@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Page">
+    <LinearLayout style="@style/TopBar">
+        <ImageButton
+            android:id="@+id/imageButton"
+            style="@style/BackButton"
+            android:onClick="after_back" />
+        <TextView
+            style="@style/Text.Title"
+            android:layout_width="0dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="약봉투로 등록" />
+    </LinearLayout>
+    <include layout="@layout/state_view" />
+    <LinearLayout
+        android:id="@+id/bagStart"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="20dp">
+        <ImageView
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:background="@drawable/state_icon_bg"
+            android:importantForAccessibility="no"
+            android:padding="25dp"
+            android:src="@drawable/ic_bag" />
+        <TextView
+            android:id="@+id/bagGuide"
+            style="@style/Text"
+            android:layout_marginTop="18dp"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:textSize="19sp"
+            android:textStyle="bold" />
+        <TextView
+            style="@style/Text.Sub"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="사진과 글자는 휴대폰 안에서만 처리" />
+        <Button
+            style="@style/AppButton"
+            android:layout_marginTop="24dp"
+            android:onClick="camera_click"
+            android:text="약봉투 촬영" />
+        <Button
+            style="@style/AppButton.Secondary"
+            android:layout_marginTop="10dp"
+            android:onClick="pick_click"
+            android:text="사진 선택" />
+    </LinearLayout>
+    <ScrollView
+        android:id="@+id/bagResult"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="10dp">
+            <TextView
+                style="@style/Text"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/notice_bg"
+                android:padding="16dp"
+                android:text="약봉투와 비교 후 등록 필요\n매일 복용으로 등록, 요일은 알람 설정에서 변경"
+                android:textColor="@color/notice_text"
+                android:textSize="16sp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/card_white"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <TextView
+                    style="@style/Text"
+                    android:text="복용 시간"
+                    android:textStyle="bold" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp">
+                    <Button
+                        android:id="@+id/bagTime0"
+                        style="@style/AppButton.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:minHeight="48dp"
+                        android:textSize="17sp" />
+                    <Button
+                        android:id="@+id/bagTime1"
+                        style="@style/AppButton.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="10dp"
+                        android:minHeight="48dp"
+                        android:textSize="17sp" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp">
+                    <Button
+                        android:id="@+id/bagTime2"
+                        style="@style/AppButton.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:minHeight="48dp"
+                        android:textSize="17sp" />
+                    <Button
+                        android:id="@+id/bagTime3"
+                        style="@style/AppButton.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="10dp"
+                        android:minHeight="48dp"
+                        android:textSize="17sp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/bagList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+            <Button
+                style="@style/AppButton.Secondary"
+                android:onClick="add_click"
+                android:text="빠진 약 추가" />
+        </LinearLayout>
+    </ScrollView>
+    <LinearLayout
+        android:id="@+id/bagSaveBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="20dp"
+        android:visibility="gone">
+        <Button
+            android:id="@+id/bagSave"
+            style="@style/AppButton"
+            android:onClick="save_click" />
+    </LinearLayout>
+</LinearLayout>

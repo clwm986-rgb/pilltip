@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/card_white"
+    android:orientation="vertical"
+    android:paddingHorizontal="18dp"
+    android:paddingVertical="14dp">
+    <TextView
+        android:id="@+id/visitName"
+        style="@style/Text.Title"
+        android:textSize="20sp" />
+    <TextView
+        android:id="@+id/visitText"
+        style="@style/Text"
+        android:layout_marginTop="4dp"
+        android:textColor="@color/text_deep"
+        android:textSize="17sp" />
+</LinearLayout>

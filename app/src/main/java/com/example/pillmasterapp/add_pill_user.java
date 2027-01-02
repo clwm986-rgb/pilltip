@@ -4,8 +4,10 @@ package com.example.pillmasterapp;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -78,6 +80,7 @@ public class add_pill_user extends AppCompatActivity {
     private String mCurrentPhotoPath;
     EditText et_nickname;
     private EditText stockLeft, stockAmount;
+    private String endDay = ""; // 마지막으로 울릴 날. 없으면 ""
     private String shownLeft = ""; // 화면을 열 때 적혀 있던 개수
     private int stockId; // 그 개수를 가져온 알람
     private double openedLeft; // 그때 실제 개수. 모자라면 0보다 작고 화면에는 0으로 보임
@@ -111,6 +114,7 @@ public class add_pill_user extends AppCompatActivity {
         et_nickname = findViewById(R.id.nick);
         stockLeft = findViewById(R.id.stock_left);
         stockAmount = findViewById(R.id.stock_amount);
+        findViewById(R.id.end_day).setOnClickListener(v -> pickEndDay());
 
         alarmSwitch = findViewById(R.id.switch1);
         Mon_rb = findViewById(R.id.Button_Mon);
@@ -172,6 +176,7 @@ public class add_pill_user extends AppCompatActivity {
             // 화면이 다시 만들어져도 고치던 알람을 이어서 저장
             alarmId = savedInstanceState.getInt("alarmId");
             shownLeft = savedInstanceState.getString("shownLeft", "");
+            showEndDay(savedInstanceState.getString("endDay", ""));
             stockId = savedInstanceState.getInt("stockId");
             openedLeft = savedInstanceState.getDouble("openedLeft");
             mCurrentPhotoPath = savedInstanceState.getString("photoPath");
@@ -210,6 +215,7 @@ public class add_pill_user extends AppCompatActivity {
         super.onSaveInstanceState(outState);
         outState.putInt("alarmId", alarmId);
         outState.putString("shownLeft", shownLeft);
+        outState.putString("endDay", endDay);
         outState.putInt("stockId", stockId);
         outState.putDouble("openedLeft", openedLeft);
         outState.putString("pillName", pill_name);
@@ -356,6 +362,7 @@ public class add_pill_user extends AppCompatActivity {
         showSavedPhoto();
         et_nickname.setText(alarm.optString("nickname"));
         showStock(id);
+        showEndDay(alarm.optString("end"));
         String savedPill = alarm.optString("pillName");
         if (!savedPill.isEmpty()) {
             pill_name = savedPill;
@@ -369,6 +376,30 @@ public class add_pill_user extends AppCompatActivity {
         CheckBox[] boxes = {Sun_rb, Mon_rb, Tue_rb, Wed_rb, Thu_rb, Fri_rb, Sat_rb};
         String days = alarm.optString("days");
         for (int i = 0; i < boxes.length; i++) boxes[i].setChecked(days.charAt(i) == '1');
+    }
+
+    private void showEndDay(String day) {
+        endDay = day;
+        ((Button) findViewById(R.id.end_day)).setText("끝나는 날 " + (day.isEmpty() ? "없음" : PillAlarm.dayText(day)));
+    }
+
+    private void pickEndDay() {
+        Calendar today = Calendar.getInstance(), shown = endDay.isEmpty() ? today : PillAlarm.day(endDay);
+        DatePickerDialog dialog = new DatePickerDialog(this, (view, year, month, day) ->
+                showEndDay(String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, day)),
+                shown.get(Calendar.YEAR), shown.get(Calendar.MONTH), shown.get(Calendar.DAY_OF_MONTH));
+        dialog.getDatePicker().setMinDate(today.getTimeInMillis());
+        dialog.setButton(DialogInterface.BUTTON_NEUTRAL, "끝나는 날 없음", (d, which) -> showEndDay(""));
+        dialog.show();
+    }
+
+    /** 켜도 한 번도 울리지 않는 끝나는 날인지. 오늘 마지막 알람이 울린 뒤 다른 것만 고치는 경우는 아님 */
+    private boolean neverRings(int hour, int minute, String days) {
+        if (endDay.isEmpty()) return false;
+        JSONObject old = PillAlarm.load(this, alarmId);
+        if (old != null && old.optBoolean("on") && old.optInt("hour") == hour && old.optInt("minute") == minute && days.equals(old.optString("days"))
+                && endDay.equals(old.optString("end")) && endDay.equals(IntakeLog.key(Calendar.getInstance()))) return false;
+        return IntakeLog.key(PillAlarm.nextTime(Calendar.getInstance(), hour, minute, days, 0)).compareTo(endDay) > 0;
     }
 
     private void showStock(int id) {
@@ -422,6 +453,11 @@ public class add_pill_user extends AppCompatActivity {
             return;
         }
 
+        if (on && neverRings(calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE), days.toString())) {
+            Toast.makeText(this, "끝나는 날까지 울릴 알람 없음, 끝나는 날 확인 필요", Toast.LENGTH_LONG).show();
+            return;
+        }
+
         if (on && PillAlarm.hasSame(this, alarmId, calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE),
                 days.toString(), itemSeq, pill_name == null ? "" : pill_name, nickname)) {
             Toast.makeText(this, "같은 약의 같은 시간 알람이 이미 있음", Toast.LENGTH_LONG).show();
@@ -447,7 +483,7 @@ public class add_pill_user extends AppCompatActivity {
         // 저장을 다시 눌러도 같은 알람을 고쳐 쓰도록 번호를 유지
         if (alarmId == 0) alarmId = (int) (System.currentTimeMillis() & 0x7fffffff);
         if (!PillAlarm.save(this, alarmId, on, calendar.get(Calendar.HOUR_OF_DAY),
-                calendar.get(Calendar.MINUTE), days, nickname, pill_name, itemSeq)) {
+                calendar.get(Calendar.MINUTE), days, endDay, nickname, pill_name, itemSeq)) {
             Toast.makeText(this, "알람 저장 실패, 저장 공간 확인 필요", Toast.LENGTH_LONG).show();
             return;
         }
@@ -576,13 +612,8 @@ public class add_pill_user extends AppCompatActivity {
             return;
         }
 
-        Map<String, Object> pillData = new HashMap<>();
-        pillData.put("pill_name", pill_name);
-        pillData.put("nickname", nickname);
-        if (pill_comp != null) pillData.put("company", pill_comp);
-        if (itemSeq != 0) pillData.put("item_seq", itemSeq);
-        pillData.put("imageUrl", photoFile().exists() ? Uri.fromFile(photoFile()).toString() : "");
-        pillData.put("alarmTime", System.currentTimeMillis());
+        Map<String, Object> pillData = pillData(pill_name, nickname, pill_comp, itemSeq,
+                photoFile().exists() ? Uri.fromFile(photoFile()).toString() : "");
 
         // 화면을 돌리면 이 화면은 사라지므로 아래에서는 화면 대신 saving을 씀
         MutableLiveData<String> done = saving.done;
@@ -605,6 +636,18 @@ public class add_pill_user extends AppCompatActivity {
                     Log.e(TAG, "내 알약 저장 실패", e);
                     Toast.makeText(app, "내 알약 저장 실패, 알람은 휴대폰에 저장됨", Toast.LENGTH_LONG).show();
                 });
+    }
+
+    /** 내 알약에 올리는 내용 */
+    static Map<String, Object> pillData(String pillName, String nickname, String company, long itemSeq, String imageUrl) {
+        Map<String, Object> pillData = new HashMap<>();
+        pillData.put("pill_name", pillName);
+        pillData.put("nickname", nickname);
+        if (company != null) pillData.put("company", company);
+        if (itemSeq != 0) pillData.put("item_seq", itemSeq);
+        pillData.put("imageUrl", imageUrl);
+        pillData.put("alarmTime", System.currentTimeMillis());
+        return pillData;
     }
 
     private void openAfterLogin() {

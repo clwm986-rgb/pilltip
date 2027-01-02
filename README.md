@@ -45,6 +45,6 @@ Firebase에서는 Authentication의 Google 로그인과 Firestore를 켜고 `fir
 
 ## 자료와 라이선스
 
-- 알약 정보, 병용금기, 복용 주의: 식품의약품안전처, 공공데이터포털
+- 알약 정보, 약 상자 바코드, 병용금기, 복용 주의: 식품의약품안전처, 공공데이터포털
 - 약국 정보: 국립중앙의료원, 공공데이터포털
 - 글꼴과 라이브러리: `app/src/main/assets/licenses`

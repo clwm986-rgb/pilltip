@@ -68,6 +68,7 @@ public class my_info extends AppCompatActivity {
         ((TextView) findViewById(R.id.accountName)).setText(accountName(user));
 
         row(R.id.recordRows, "복용 달력", () -> open(intake_calendar.class));
+        row(R.id.recordRows, "진료용 약 목록", () -> open(visit_list.class));
         pillCount = row(R.id.recordRows, "복용중인 알약", () -> open(show_pill.class));
         alarmState = row(R.id.noticeRows, "복용 알람", () -> Ui.openNotificationSettings(this, appOff()));
         stockState = row(R.id.noticeRows, "약 떨어짐 알림", () -> {

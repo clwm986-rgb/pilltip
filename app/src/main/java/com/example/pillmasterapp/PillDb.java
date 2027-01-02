@@ -71,7 +71,7 @@ class PillDb {
         return word.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
     }
 
-    /** 이름에 검색어의 낱말이 모두 들어간 약. 검색어로 시작하는 이름부터. 번호, 이름, 사진만 채운다 */
+    /** 이름에 검색어의 낱말이 모두 들어간 약. 검색어로 시작하는 이름부터. 번호, 이름, 사진, 회사만 채운다 */
     static List<Pill> searchByName(Context context, String query) throws IOException {
         StringBuilder where = new StringBuilder();
         List<String> values = new ArrayList<>();
@@ -84,14 +84,30 @@ class PillDb {
         }
         values.add(like(simple(query)));
         List<Pill> pills = new ArrayList<>();
-        try (Cursor c = open(context).rawQuery("SELECT item_seq, name, image_url FROM (SELECT item_seq, name,"
-                + " image_url, " + simpleSql() + " AS simple FROM items) WHERE " + where + " GROUP BY item_seq"
+        try (Cursor c = open(context).rawQuery("SELECT item_seq, name, image_url, company FROM (SELECT item_seq, name,"
+                + " image_url, company, " + simpleSql() + " AS simple FROM items) WHERE " + where + " GROUP BY item_seq"
                 + " ORDER BY simple LIKE ? ESCAPE '!' DESC, name LIMIT " + LIMIT, values.toArray(new String[0]))) {
             while (c.moveToNext()) {
                 Pill p = new Pill();
                 p.id = c.getLong(0);
                 p.name = c.getString(1);
                 p.imageUrl = c.getString(2);
+                p.company = c.getString(3);
+                pills.add(p);
+            }
+        }
+        return pills;
+    }
+
+    /** 모든 약의 번호, 이름, 회사 */
+    static List<Pill> all(Context context) throws IOException {
+        List<Pill> pills = new ArrayList<>();
+        try (Cursor c = open(context).rawQuery("SELECT item_seq, name, company FROM items GROUP BY item_seq ORDER BY name", null)) {
+            while (c.moveToNext()) {
+                Pill p = new Pill();
+                p.id = c.getLong(0);
+                p.name = c.getString(1);
+                p.company = c.getString(2);
                 pills.add(p);
             }
         }
